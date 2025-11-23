@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Prix - Francs Guinéens</title>
+    <style>
+        /* === STYLES GÉNÉRAUX === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Fond avec les couleurs de la Guinée (rouge, jaune, vert) */
+        body {
+            background: linear-gradient(135deg, #CE1126 0%, #FCD116 50%, #009460 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* Conteneur principal de l'application */
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        /* === EN-TÊTE === */
+        header {
+            background: linear-gradient(90deg, #CE1126, #FCD116, #009460);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .currency-flag {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+        
+        /* === SECTION PRINCIPALE === */
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        /* Sections d'entrée et de résultats */
+        .input-section, .result-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        /* === STYLES DES CHAMPS DE FORMULAIRE === */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        /* Styles pour les champs de texte et nombre */
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        /* Effet de focus sur les champs */
+        input:focus {
+            border-color: #009460;
+            outline: none;
+        }
+        
+        /* Style pour la case à cocher */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            accent-color: #009460;
+        }
+        
+        /* === BOUTON DE CALCUL === */
+        .btn {
+            background: linear-gradient(90deg, #CE1126, #009460);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        /* Effet au survol du bouton */
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* === SECTION DES RÉSULTATS === */
+        .result-section {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-left: 10px;
+        }
+        
+        /* Carte pour afficher les résultats */
+        .result-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #009460;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+        
+        /* Ligne individuelle de résultat */
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .result-label {
+            font-weight: 500;
+        }
+        
+        .result-value {
+            font-weight: 600;
+        }
+        
+        /* Style pour le prix final */
+        .final-price {
+            background: linear-gradient(90deg, #CE1126, #009460);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+        
+        /* Style spécial pour l'affichage en Francs Guinéens */
+        .gnf-price {
+            font-size: 1.1rem;
+            color: #CE1126;
+            font-weight: 700;
+        }
+        
+        /* === SECTION DES ÉTAPES DE CALCUL === */
+        .calculation-steps {
+            margin-top: 25px;
+        }
+        
+        /* Style pour chaque étape de calcul */
+        .step {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            border-left: 3px solid #009460;
+        }
+        
+        /* Couleurs pour les noms de fonctions et conditions */
+        .function-name {
+            font-weight: 600;
+            color: #CE1126;
+        }
+        
+        .condition {
+            color: #e74c3c;
+            font-weight: 500;
+        }
+        
+        .discount-applied {
+            color: #009460;
+            font-weight: 600;
+        }
+        
+        /* Section de conversion */
+        .conversion-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+        }
+        
+        .conversion-title {
+            font-weight: 600;
+            color: #CE1126;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .result-section {
+                margin-left: 0;
+                margin-top: 20px;
+            }
+            
+            .currency-flag {
+                position: static;
+                display: inline-block;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+        <!-- EN-TÊTE DE L'APPLICATION -->
+        <header>
+            <h1>Calculateur de Prix Guinéen</h1>
+            <p class="subtitle">Avec conversion en Francs Guinéens (GNF)</p>
+            <div class="currency-flag">🇬🇳 GNF</div>
+        </header>
+        
+        <!-- CONTENU PRINCIPAL -->
+        <div class="content">
+            <!-- SECTION DES CHAMPS DE SAISIE -->
+            <div class="input-section">
+                <!-- Champ pour le nom de l'article -->
+                <div class="input-group">
+                    <label for="nomArticle">Nom de l'article</label>
+                    <input type="text" id="nomArticle" value="Clavier Mécanique">
+                </div>
+                
+                <!-- Champ pour le prix unitaire -->
+                <div class="input-group">
+                    <label for="prixUnitaire">Prix unitaire (€)</label>
+                    <input type="number" id="prixUnitaire" step="0.01" value="75.99">
+                </div>
+                
+                <!-- Champ pour la quantité -->
+                <div class="input-group">
+                    <label for="quantite">Quantité</label>
+                    <input type="number" id="quantite" value="3">
+                </div>
+                
+                <!-- Champ pour le taux de réduction -->
+                <div class="input-group">
+                    <label for="tauxReduction">Taux de réduction (%)</label>
+                    <input type="number" id="tauxReduction" step="0.01" value="10">
+                </div>
+                
+                <!-- Case à cocher pour le statut de client fidèle -->
+                <div class="input-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="clientFidele" checked>
+                        <label for="clientFidele">Client fidèle</label>
+                    </div>
+                </div>
+                
+                <!-- Taux de change personnalisable -->
+                <div class="input-group">
+                    <label for="tauxChange">Taux de change (1€ = GNF)</label>
+                    <input type="number" id="tauxChange" step="1" value="11000">
+                </div>
+                
+                <!-- Bouton pour déclencher le calcul -->
+                <button id="calculerBtn" class="btn">Calculer le prix final</button>
+            </div>
+            
+            <!-- SECTION D'AFFICHAGE DES RÉSULTATS -->
+            <div class="result-section">
+                <!-- Carte des résultats détaillés -->
+                <div class="result-card">
+                    <div class="result-title">Détails du calcul</div>
+                    
+                    <!-- Ligne pour afficher le nom de l'article -->
+                    <div class="result-line">
+                        <span class="result-label">Nom de l'article:</span>
+                        <span class="result-value" id="resNomArticle">-</span>
+                    </div>
+                    
+                    <!-- Ligne pour afficher le prix unitaire -->
+                    <div class="result-line">
+                        <span class="result-label">Prix unitaire:</span>
+                        <span class="result-value" id="resPrixUnitaire">-</span>
+                    </div>
+                    
+                    <!-- Ligne pour afficher la quantité -->
+                    <div class="result-line">
+                        <span class="result-label">Quantité:</span>
+                        <span class="result-value" id="resQuantite">-</span>
+                    </div>
+                    
+                    <!-- Ligne pour afficher le prix HT -->
+                    <div class="result-line">
+                        <span class="result-label">Prix HT:</span>
+                        <span class="result-value" id="resPrixHT">-</span>
+                    </div>
+                    
+                    <!-- Ligne pour afficher la TVA -->
+                    <div class="result-line">
+                        <span class="result-label">TVA (20%):</span>
+                        <span class="result-value" id="resTVA">-</span>
+                    </div>
+                    
+                    <!-- Ligne pour afficher le prix TTC -->
+                    <div class="result-line">
+                        <span class="result-label">Prix TTC:</span>
+                        <span class="result-value" id="resPrixTTC">-</span>
+                    </div>
+                    
+                    <!-- Ligne pour afficher le statut de client fidèle -->
+                    <div class="result-line">
+                        <span class="result-label">Client fidèle:</span>
+                        <span class="result-value" id="resClientFidele">-</span>
+                    </div>
+                    
+                    <!-- Ligne pour indiquer si une réduction est applicable -->
+                    <div class="result-line">
+                        <span class="result-label">Réduction applicable:</span>
+                        <span class="result-value" id="resReductionApplicable">-</span>
+                    </div>
+                    
+                    <!-- Affichage du prix final en euros -->
+                    <div class="final-price">
+                        Prix final: <span id="resPrixFinal">-</span> €
+                    </div>
+                    
+                    <!-- Section de conversion en Francs Guinéens -->
+                    <div class="conversion-section">
+                        <div class="conversion-title">Conversion en Francs Guinéens</div>
+                        <div class="result-line">
+                            <span class="result-label">Prix final en GNF:</span>
+                            <span class="result-value gnf-price" id="resPrixFinalGNF">-</span>
+                        </div>
+                        <div class="result-line">
+                            <span class="result-label">Taux de change utilisé:</span>
+                            <span class="result-value">1€ = <span id="resTauxChange">-</span> GNF</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Section détaillant les étapes de calcul -->
+                <div class="calculation-steps">
+                    <div class="result-title">Étapes de calcul</div>
+                    <!-- Étape 1: Calcul du prix HT -->
+                    <div class="step" id="step1">1. <span class="function-name">calculerPrixHT()</span>: En attente de calcul...</div>
+                    <!-- Étape 2: Calcul du prix TTC -->
+                    <div class="step" id="step2">2. <span class="function-name">calculerPrixTotalTTC()</span>: En attente de calcul...</div>
+                    <!-- Étape 3: Vérification et application de la réduction -->
+                    <div class="step" id="step3">3. <span class="function-name">verifierReduction()</span>: En attente de calcul...</div>
+                    <!-- Étape 4: Conversion en GNF -->
+                    <div class="step" id="step4">4. <span class="function-name">convertirEnGNF()</span>: En attente de calcul...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DÉCLARATION DES VARIABLES GLOBALES ==========
+        
+        // TVA est une constante globale (scope global)
+        const TVA = 0.20;
+        
+        // ========== RÉFÉRENCES AUX ÉLÉMENTS DU DOM ==========
+        
+        // Récupération des éléments de formulaire
+        const nomArticleInput = document.getElementById('nomArticle');
+        const prixUnitaireInput = document.getElementById('prixUnitaire');
+        const quantiteInput = document.getElementById('quantite');
+        const clientFideleInput = document.getElementById('clientFidele');
+        const tauxReductionInput = document.getElementById('tauxReduction');
+        const tauxChangeInput = document.getElementById('tauxChange');
+        const calculerBtn = document.getElementById('calculerBtn');
+        
+        // Récupération des éléments d'affichage des résultats
+        const resNomArticle = document.getElementById('resNomArticle');
+        const resPrixUnitaire = document.getElementById('resPrixUnitaire');
+        const resQuantite = document.getElementById('resQuantite');
+        const resPrixHT = document.getElementById('resPrixHT');
+        const resTVA = document.getElementById('resTVA');
+        const resPrixTTC = document.getElementById('resPrixTTC');
+        const resClientFidele = document.getElementById('resClientFidele');
+        const resReductionApplicable = document.getElementById('resReductionApplicable');
+        const resPrixFinal = document.getElementById('resPrixFinal');
+        const resPrixFinalGNF = document.getElementById('resPrixFinalGNF');
+        const resTauxChange = document.getElementById('resTauxChange');
+        
+        // Récupération des éléments d'affichage des étapes
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step4 = document.getElementById('step4');
+        
+        // ========== DÉFINITION DES FONCTIONS ==========
+        
+        /**
+         * FONCTION 1: calculerPrixHT
+         * Calcule le prix total hors taxes
+         * @param {number} prix - Le prix unitaire de l'article
+         * @param {number} qte - La quantité d'articles
+         * @returns {number} Le prix total hors taxes
+         */
+        function calculerPrixHT(prix, qte) {
+            // Calcul simple: prix unitaire × quantité
+            const prixHT = prix * qte;
+            // Retourne le résultat
+            return prixHT;
+        }
+        
+        /**
+         * FONCTION 2: calculerPrixTotalTTC
+         * Calcule le prix total toutes taxes comprises
+         * @param {number} prixHT - Le prix hors taxes
+         * @returns {number} Le prix TTC
+         */
+        function calculerPrixTotalTTC(prixHT) {
+            // Utilise la variable globale TVA
+            // Formule: prixHT × (1 + taux de TVA)
+            const prixTTC = prixHT * (1 + TVA);
+            // Retourne le résultat
+            return prixTTC;
+        }
+        
+        /**
+         * FONCTION 3: verifierReduction
+         * Vérifie si une réduction peut être appliquée et la calcule
+         * @param {boolean} estFidele - Si le client est fidèle
+         * @param {number} prix - Le prix TTC avant réduction
+         * @param {number} taux - Le taux de réduction (ex: 0.10 pour 10%)
+         * @returns {number} Le prix après réduction éventuelle
+         */
+        function verifierReduction(estFidele, prix, taux) {
+            // Déclaration d'une variable LOCALE (scope de la fonction)
+            let prixApresReduction = prix;
+            
+            // Condition: le client doit être fidèle ET le prix doit être > 200€
+            if (estFidele === true && prix > 200) {
+                // Si la condition est vraie, on applique la réduction
+                prixApresReduction = prix - (prix * taux);
+            }
+            // Si la condition est fausse, prixApresReduction reste égal à prix
+            
+            // Retourne le prix final (avec ou sans réduction)
+            return prixApresReduction;
+        }
+        
+        /**
+         * FONCTION 4: convertirEnGNF
+         * Convertit un prix en euros en Francs Guinéens
+         * @param {number} prixEuro - Le prix en euros
+         * @param {number} tauxChange - Le taux de change (1€ = X GNF)
+         * @returns {number} Le prix converti en GNF
+         */
+        function convertirEnGNF(prixEuro, tauxChange) {
+            // Conversion simple: prix en euros × taux de change
+            const prixGNF = prixEuro * tauxChange;
+            // Retourne le résultat
+            return prixGNF;
+        }
+        
+        // ========== FONCTIONS UTILITAIRES ==========
+        
+        /**
+         * Formate un prix en euros avec 2 décimales et le symbole €
+         * @param {number} price - Le prix à formater
+         * @returns {string} Le prix formaté
+         */
+        function formatPrice(price) {
+            return price.toFixed(2) + ' €';
+        }
+        
+        /**
+         * Formate un prix en Francs Guinéens avec séparateurs de milliers
+         * @param {number} price - Le prix à formater
+         * @returns {string} Le prix formaté en GNF
+         */
+        function formatPriceGNF(price) {
+            // Utilise toLocaleString pour ajouter les séparateurs de milliers
+            return price.toLocaleString('fr-FR') + ' GNF';
+        }
+        
+        // ========== FONCTION PRINCIPALE ==========
+        
+        /**
+         * Fonction principale qui orchestre tous les calculs
+         * et met à jour l'affichage
+         */
+        function calculerPrixFinal() {
+            // === ÉTAPE 0: RÉCUPÉRATION DES VALEURS ===
+            
+            // Récupère les valeurs des champs de formulaire
+            const nomArticle = nomArticleInput.value;
+            const prixUnitaire = parseFloat(prixUnitaireInput.value);
+            const quantite = parseInt(quantiteInput.value);
+            const clientFidele = clientFideleInput.checked;
+            const tauxReduction = parseFloat(tauxReductionInput.value) / 100; // Conversion % → décimal
+            const tauxChange = parseFloat(tauxChangeInput.value); // Taux de change 1€ = X GNF
+            
+            // === MISE À JOUR DES INFORMATIONS DE BASE ===
+            resNomArticle.textContent = nomArticle;
+            resPrixUnitaire.textContent = formatPrice(prixUnitaire);
+            resQuantite.textContent = quantite;
+            resClientFidele.textContent = clientFidele ? 'Oui' : 'Non';
+            resTauxChange.textContent = tauxChange.toLocaleString('fr-FR');
+            
+            // === ÉTAPE 1: CALCUL DU PRIX HT ===
+            
+            // Appel de la fonction calculerPrixHT
+            const prixHT = calculerPrixHT(prixUnitaire, quantite);
+            
+            // Mise à jour de l'affichage
+            resPrixHT.textContent = formatPrice(prixHT);
+            step1.textContent = `1. ${calculerPrixHT.name}(): ${prixUnitaire} × ${quantite} = ${formatPrice(prixHT)}`;
+            
+            // === ÉTAPE 2: CALCUL DU PRIX TTC ===
+            
+            // Appel de la fonction calculerPrixTotalTTC
+            const prixTTC = calculerPrixTotalTTC(prixHT);
+            
+            // Mise à jour de l'affichage
+            resPrixTTC.textContent = formatPrice(prixTTC);
+            resTVA.textContent = formatPrice(prixHT * TVA); // Montant de la TVA seule
+            step2.textContent = `2. ${calculerPrixTotalTTC.name}(): ${formatPrice(prixHT)} × (1 + ${TVA}) = ${formatPrice(prixTTC)}`;
+            
+            // === ÉTAPE 3: VÉRIFICATION ET APPLICATION DE LA RÉDUCTION ===
+            
+            // Appel de la fonction verifierReduction
+            const prixFinal = verifierReduction(clientFidele, prixTTC, tauxReduction);
+            
+            // Mise à jour de l'affichage du prix final
+            resPrixFinal.textContent = formatPrice(prixFinal);
+            
+            // Vérification de l'éligibilité à la réduction
+            const eligible = clientFidele && prixTTC > 200;
+            resReductionApplicable.textContent = eligible ? 'Oui' : 'Non';
+            
+            // Affichage détaillé de l'étape 3
+            if (eligible) {
+                // Cas où la réduction est appliquée
+                step3.innerHTML = `3. <span class="function-name">${verifierReduction.name}()</span>: <span class="condition">Client fidèle ET prix > 200€ → VRAI</span><br>
+                ${formatPrice(prixTTC)} - (${formatPrice(prixTTC)} × ${tauxReduction*100}%) = <span class="discount-applied">${formatPrice(prixFinal)}</span>`;
+            } else {
+                // Cas où la réduction n'est pas appliquée
+                step3.innerHTML = `3. <span class="function-name">${verifierReduction.name}()</span>: <span class="condition">Client fidèle ET prix > 200€ → FAUX</span><br>
+                Aucune réduction appliquée: ${formatPrice(prixFinal)}`;
+            }
+            
+            // === ÉTAPE 4: CONVERSION EN FRANCS GUINÉENS ===
+            
+            // Appel de la fonction convertirEnGNF
+            const prixFinalGNF = convertirEnGNF(prixFinal, tauxChange);
+            
+            // Mise à jour de l'affichage
+            resPrixFinalGNF.textContent = formatPriceGNF(prixFinalGNF);
+            step4.textContent = `4. ${convertirEnGNF.name}(): ${formatPrice(prixFinal)} × ${tauxChange.toLocaleString('fr-FR')} = ${formatPriceGNF(prixFinalGNF)}`;
+        }
+        
+        // ========== GESTION DES ÉVÉNEMENTS ==========
+        
+        // Événement: clic sur le bouton "Calculer"
+        calculerBtn.addEventListener('click', calculerPrixFinal);
+        
+        // Calcul initial au chargement de la page
+        window.addEventListener('DOMContentLoaded', calculerPrixFinal);
+    </script>
+</body>
+</html>

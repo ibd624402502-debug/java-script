@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice DOM - Formulaire Nom et Prénom</title>
+    <style>
+        /* === STYLES GÉNÉRAUX === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+        
+        /* === SECTION FORMULAIRE === */
+        .form-section {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        /* Style du formulaire avec son ID */
+        #formulaire-contact {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #444;
+        }
+        
+        /* Style des champs de saisie */
+        .form-input {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-input.error {
+            border-color: #e53e3e;
+            background-color: #fed7d7;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* Style du bouton d'envoi */
+        button[type="submit"] {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button[type="submit"]:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Style pour les messages de validation */
+        .validation-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        /* Section d'affichage des données envoyées */
+        .data-display {
+            background-color: #e8f5e8;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .data-display h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+        
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #c8e6c9;
+        }
+        
+        .data-label {
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .data-value {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        
+        
+        
+        /* Section d'explication */
+        .explanation {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+        }
+        
+        .explanation-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        
+        /* Indicateur de chargement */
+        .load-indicator {
+            background-color: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+        <!-- EN-TÊTE -->
+        <header>
+            <h1>Formulaire de Contact</h1>
+            <p class="subtitle">Exercice 4 : Validation avec Nom et Prénom</p>
+        </header>
+        
+        <!-- CONTENU PRINCIPAL -->
+        <div class="content">
+            <!-- ========== SECTION FORMULAIRE ========== -->
+            <div class="section">
+                <div class="section-title">📝 Formulaire de Contact</div>
+                <div class="form-section">
+                    <!-- 
+                        FORMULAIRE AVEC ID "formulaire-contact"
+                        OBJECTIF: Permettre à l'utilisateur de saisir nom et prénom
+                    -->
+                    <form id="formulaire-contact">
+                        <div class="form-group">
+                            <label for="prenom">Prénom :</label>
+                            <!-- Champ prénom -->
+                            <input type="text" id="prenom" class="form-input" placeholder="Votre prénom">
+                            <div class="error-message" id="error-prenom">Veuillez saisir votre prénom</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="nom">Nom :</label>
+                            <!-- Champ nom -->
+                            <input type="text" id="nom" class="form-input" placeholder="Votre nom">
+                            <div class="error-message" id="error-nom">Veuillez saisir votre nom</div>
+                        </div>
+                        
+                        <!-- Bouton de soumission -->
+                        <button type="submit">Envoyer le formulaire</button>
+                    </form>
+                    
+                    <!-- Messages de validation -->
+                    <div class="validation-message" id="message-success">
+                        ✅ Formulaire validé et envoyé avec succès !
+                    </div>
+                    
+                    <div class="validation-message" id="message-error">
+                        ❌ Veuillez corriger les erreurs dans le formulaire !
+                    </div>
+                    
+                    <!-- Section d'affichage des données envoyées -->
+                    <div class="data-display" id="data-display">
+                        <h3>📋 Données envoyées :</h3>
+                        <div class="data-item">
+                            <span class="data-label">Prénom :</span>
+                            <span class="data-value" id="display-prenom"></span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Nom :</span>
+                            <span class="data-value" id="display-nom"></span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Date d'envoi :</span>
+                            <span class="data-value" id="display-date"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Indicateur de chargement de la page -->
+                <div class="load-indicator" id="load-indicator">
+                    ⏳ Chargement de la page en cours...
+                </div>
+            </div>
+            
+                    <!-- Section d'explication -->
+                    <div class="explanation">
+                        <div class="explanation-title">📚 Fonctionnalités Implémentées :</div>
+                        <p><strong>✅ Validation des champs</strong> : Vérification que nom et prénom sont remplis</p>
+                        <p><strong>✅ Messages d'erreur</strong> : Affichage d'erreurs spécifiques pour chaque champ</p>
+                        <p><strong>✅ Envoi simulé</strong> : Affichage des données avec timestamp</p>
+                        <p><strong>✅ Interface responsive</strong> : Adaptation mobile et feedback visuel</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== COMMENTAIRES EXPLICATIFS ==========
+        //
+        // OBJECTIF: Créer un formulaire avec validation pour nom et prénom
+        // FONCTIONNALITÉS:
+        // 1. Validation en temps réel
+        // 2. Messages d'erreur spécifiques
+        // 3. Affichage des données envoyées
+        // 4. Simulation d'envoi avec timestamp
+        //
+
+        // ========== RÉFÉRENCES AUX ÉLÉMENTS DU DOM ==========
+
+        // ÉLÉMENTS DU FORMULAIRE
+        const formulaire = document.querySelector('#formulaire-contact');
+        const champPrenom = document.querySelector('#prenom');
+        const champNom = document.querySelector('#nom');
+
+        // MESSAGES D'ERREUR
+        const errorPrenom = document.querySelector('#error-prenom');
+        const errorNom = document.querySelector('#error-nom');
+
+        // MESSAGES DE VALIDATION
+        const messageSuccess = document.querySelector('#message-success');
+        const messageError = document.querySelector('#message-error');
+
+        // AFFICHAGE DES DONNÉES
+        const dataDisplay = document.querySelector('#data-display');
+        const displayPrenom = document.querySelector('#display-prenom');
+        const displayNom = document.querySelector('#display-nom');
+        const displayDate = document.querySelector('#display-date');
+
+        // INDICATEUR DE CHARGEMENT
+        const loadIndicator = document.querySelector('#load-indicator');
+
+        // ========== FONCTIONS DE VALIDATION ==========
+
+        /**
+         * FONCTION: validerChamp(champ, nomChamp)
+         * OBJECTIF: Valider un champ spécifique et afficher les erreurs
+         * @param {HTMLInputElement} champ - L'élément input à valider
+         * @param {string} nomChamp - Le nom du champ pour les messages d'erreur
+         * @returns {boolean} true si le champ est valide, false sinon
+         */
+        function validerChamp(champ, nomChamp) {
+            const valeur = champ.value.trim();
+            
+            if (valeur === '') {
+                // Champ vide - afficher erreur
+                afficherErreur(champ, nomChamp);
+                return false;
+            } else {
+                // Champ valide - cacher erreur
+                cacherErreur(champ, nomChamp);
+                return true;
+            }
+        }
+
+        /**
+         * FONCTION: validerFormulaire()
+         * OBJECTIF: Valider l'ensemble du formulaire
+         * @returns {boolean} true si le formulaire est valide, false sinon
+         */
+        function validerFormulaire() {
+            console.log("🔍 Validation du formulaire en cours...");
+            
+            let formulaireValide = true;
+            
+            // Validation du prénom
+            if (!validerChamp(champPrenom, 'prenom')) {
+                formulaireValide = false;
+            }
+            
+            // Validation du nom
+            if (!validerChamp(champNom, 'nom')) {
+                formulaireValide = false;
+            }
+            
+            if (formulaireValide) {
+                console.log("✅ Formulaire valide !");
+                messageError.style.display = 'none';
+            } else {
+                console.log("❌ Formulaire invalide - corrections nécessaires");
+                messageError.style.display = 'block';
+                messageSuccess.style.display = 'none';
+            }
+            
+            return formulaireValide;
+        }
+
+        /**
+         * FONCTION: afficherErreur(champ, type)
+         * OBJECTIF: Afficher un message d'erreur pour un champ spécifique
+         * @param {HTMLInputElement} champ - Le champ en erreur
+         * @param {string} type - Le type de champ ('prenom' ou 'nom')
+         */
+        function afficherErreur(champ, type) {
+            // Ajouter la classe d'erreur au champ
+            champ.classList.add('error');
+            
+            // Afficher le message d'erreur correspondant
+            if (type === 'prenom') {
+                errorPrenom.style.display = 'block';
+            } else if (type === 'nom') {
+                errorNom.style.display = 'block';
+            }
+            
+            console.log(`❌ Erreur de validation sur le champ ${type}`);
+        }
+
+        /**
+         * FONCTION: cacherErreur(champ, type)
+         * OBJECTIF: Cacher le message d'erreur d'un champ
+         * @param {HTMLInputElement} champ - Le champ à nettoyer
+         * @param {string} type - Le type de champ
+         */
+        function cacherErreur(champ, type) {
+            // Retirer la classe d'erreur
+            champ.classList.remove('error');
+            
+            // Cacher le message d'erreur
+            if (type === 'prenom') {
+                errorPrenom.style.display = 'none';
+            } else if (type === 'nom') {
+                errorNom.style.display = 'none';
+            }
+        }
+
+        // ========== FONCTION D'ENVOI DU FORMULAIRE ==========
+
+        /**
+         * FONCTION: envoyerFormulaire()
+         * OBJECTIF: Traiter l'envoi du formulaire valide
+         * ACTIONS: Affiche les données et simule l'envoi
+         */
+        function envoyerFormulaire() {
+            console.log("🚀 Envoi du formulaire...");
+            
+            // Récupération des valeurs
+            const prenom = champPrenom.value.trim();
+            const nom = champNom.value.trim();
+            
+            // Affichage des données dans la section dédiée
+            afficherDonnees(prenom, nom);
+            
+            // Affichage du message de succès
+            messageSuccess.style.display = 'block';
+            messageError.style.display = 'none';
+            
+            // Réinitialisation du formulaire
+            formulaire.reset();
+            
+            // Messages de confirmation
+            console.log(`✅ Formulaire envoyé avec succès !`);
+            console.log(`📋 Données: ${prenom} ${nom}`);
+            console.log(`⏰ Timestamp: ${new Date().toLocaleString()}`);
+        }
+
+        /**
+         * FONCTION: afficherDonnees(prenom, nom)
+         * OBJECTIF: Afficher les données envoyées dans une section dédiée
+         * @param {string} prenom - Le prénom saisi
+         * @param {string} nom - Le nom saisi
+         */
+        function afficherDonnees(prenom, nom) {
+            // Mettre à jour les valeurs affichées
+            displayPrenom.textContent = prenom;
+            displayNom.textContent = nom;
+            displayDate.textContent = new Date().toLocaleString();
+            
+            // Afficher la section
+            dataDisplay.style.display = 'block';
+            
+            console.log("📊 Affichage des données envoyées");
+        }
+
+        // ========== GESTION DES ÉVÉNEMENTS ==========
+
+        /**
+         * FONCTION: gererSoumission(event)
+         * OBJECTIF: Gérer la soumission du formulaire
+         * @param {Event} event - L'événement de soumission
+         */
+        function gererSoumission(event) {
+            // Empêcher l'envoi normal du formulaire
+            event.preventDefault();
+            
+            console.log("📝 Événement submit intercepté");
+            
+            // Valider le formulaire
+            const formulaireValide = validerFormulaire();
+            
+            // Si valide, procéder à l'envoi
+            if (formulaireValide) {
+                envoyerFormulaire();
+            }
+        }
+
+        // Écouteur d'événement pour la soumission du formulaire
+        formulaire.addEventListener('submit', gererSoumission);
+
+        // ========== VALIDATION EN TEMPS RÉEL ==========
+
+        /**
+         * VALIDATION EN TEMPS RÉEL POUR LE PRÉNOM
+         * Se déclenche quand l'utilisateur quitte le champ (blur)
+         */
+        champPrenom.addEventListener('blur', function() {
+            validerChamp(this, 'prenom');
+        });
+
+        /**
+         * VALIDATION EN TEMPS RÉEL POUR LE NOM
+         * Se déclenche quand l'utilisateur quitte le champ (blur)
+         */
+        champNom.addEventListener('blur', function() {
+            validerChamp(this, 'nom');
+        });
+
+        // ========== GESTION DU CHARGEMENT DE LA PAGE ==========
+
+        /**
+         * FONCTION: gererChargementPage()
+         * OBJECTIF: Initialiser l'application quand la page est chargée
+         */
+        function gererChargementPage() {
+            console.log('✅ Page entièrement chargée et prête pour le DOM !');
+            console.log('📝 Formulaire initialisé avec validation nom/prénom');
+            
+            // Mettre à jour l'indicateur de chargement
+            loadIndicator.textContent = '✅ Page chargée et prête !';
+            loadIndicator.style.backgroundColor = '#d4edda';
+            loadIndicator.style.color = '#155724';
+            
+            // Message d'accueil
+            console.log('----------------------------------------------------------');
+            console.log('🎯 Formulaire de contact avec nom et prénom');
+            console.log('👉 Saisissez vos informations et cliquez sur "Envoyer"');
+        }
+
+        // Écouteur d'événement pour le chargement du DOM
+        document.addEventListener('DOMContentLoaded', gererChargementPage);
+
+        // ========== MESSAGE D'INITIALISATION ==========
+        
+        console.log("🚀 Script JavaScript chargé - Attente du DOM...");
+    </script>
+</body>
+</html>

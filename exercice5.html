@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice DOM - Sélection d'Éléments</title>
+    <style>
+        /* === STYLES GÉNÉRAUX === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Fond avec dégradé pour toute la page */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* Conteneur principal de l'application */
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        /* === EN-TÊTE DE L'APPLICATION === */
+        header {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        /* === CONTENU PRINCIPAL === */
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        /* Sections gauche et droite */
+        .section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        /* Titre des sections */
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+        
+        /* === SECTION HTML (GAUCHE) === */
+        .html-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        /* Style du titre principal */
+        #titre-principal {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        /* Conteneur de la liste */
+        .liste-container {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Liste sans puces */
+        ul {
+            list-style-type: none;
+        }
+        
+        /* Style des éléments de liste */
+        .item-liste {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        /* Effet au survol des éléments de liste */
+        .item-liste:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+       
+        /* === BOUTONS D'ACTION === */
+        .btn {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: 600;
+            margin: 5px;
+        }
+        
+        /* Effet au survol des boutons */
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Style spécifique pour le bouton reset */
+        .btn-reset {
+            background: linear-gradient(90deg, #e53e3e, #c53030);
+        }
+        
+        /* Conteneur pour les boutons */
+        .buttons-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        /* === SECTION DES RÉSULTATS === */
+        .result-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0fff4;
+            border-radius: 8px;
+            border: 1px solid #c6f6d5;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #2f855a;
+            margin-bottom: 10px;
+        }
+        
+        .result-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            background-color: white;
+            border-radius: 4px;
+            border-left: 3px solid #68d391;
+        }
+        
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+        <!-- EN-TÊTE -->
+        <header>
+            <h1>Manipulation du DOM</h1>
+            <p class="subtitle">Exercice 1 : Sélection d'Éléments avec querySelector</p>
+        </header>
+        
+        <!-- CONTENU PRINCIPAL -->
+        <div class="content">
+            <!-- ========== SECTION HTML ========== -->
+            <div class="section">
+                <div class="section-title">Structure HTML</div>
+                <div class="html-section">
+                    <!-- 
+                        TITRE PRINCIPAL AVEC ID 
+                        Cet élément sera sélectionné avec querySelector('#titre-principal')
+                    -->
+                    <h1 id="titre-principal">Titre Principal Original</h1>
+                    
+                    <!-- LISTE NON ORDONNÉE -->
+                    <div class="liste-container">
+                        <ul>
+                            <!-- 
+                                ÉLÉMENTS DE LISTE AVEC CLASSE 
+                                Ces éléments seront sélectionnés avec querySelector('.item-liste')
+                                et querySelectorAll('.item-liste')
+                            -->
+                            <li class="item-liste">Élément de liste 1</li>
+                            <li class="item-liste">Élément de liste 2</li>
+                            <li class="item-liste">Élément de liste 3</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+                    
+                    <!-- BOUTONS POUR TESTER LES DIFFÉRENTES FONCTIONNALITÉS -->
+                    <div class="buttons-container">
+                        <!-- Bouton pour modifier le titre avec querySelector -->
+                        <button id="btnModifierTitre" class="btn">Modifier le Titre</button>
+                        
+                        <!-- Bouton pour modifier le premier élément avec querySelector -->
+                        <button id="btnModifierPremier" class="btn">Modifier Premier Élément</button>
+                        
+                        <!-- Bouton pour afficher tous les éléments avec querySelectorAll -->
+                        <button id="btnAfficherTous" class="btn">Afficher Tous les Éléments</button>
+                        
+                        <!-- Bouton pour tout réinitialiser -->
+                        <button id="btnReset" class="btn btn-reset">Réinitialiser</button>
+                    </div>
+                    
+                    <!-- SECTION POUR AFFICHER LES RÉSULTATS DE QUERYSELECTORALL -->
+                    <div class="result-section">
+                        <div class="result-title">Résultats de querySelectorAll (Bonus) :</div>
+                        <!-- 
+                            Cette div sera remplie dynamiquement par JavaScript 
+                            pour montrer tous les éléments sélectionnés par querySelectorAll
+                        -->
+                        <div id="resultats"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== COMMENTAIRES EXPLICATIFS ==========
+        // 
+        // CE FICHIER JAVASCRIPT DÉMONTRE L'UTILISATION DE:
+        // 1. querySelector() pour sélectionner un seul élément
+        // 2. querySelectorAll() pour sélectionner plusieurs éléments
+        // 3. La manipulation du contenu avec textContent
+        //
+
+        // ========== RÉFÉRENCES AUX ÉLÉMENTS DU DOM ==========
+
+        // RÉFÉRENCE AU TITRE PRINCIPAL AVEC SON ID
+        // querySelector('#id') sélectionne l'élément avec l'ID spécifié
+        const titrePrincipal = document.querySelector('#titre-principal');
+
+        // RÉFÉRENCE AU PREMIER ÉLÉMENT AVEC LA CLASSE item-liste
+        // querySelector('.classe') sélectionne le PREMIER élément avec la classe spécifiée
+        const premierElement = document.querySelector('.item-liste');
+
+        // RÉFÉRENCE À TOUS LES ÉLÉMENTS AVEC LA CLASSE item-liste
+        // querySelectorAll('.classe') sélectionne TOUS les éléments avec la classe spécifiée
+        // Retourne une NodeList (similaire à un tableau)
+        const tousLesElements = document.querySelectorAll('.item-liste');
+        
+        // RÉFÉRENCES AUX BOUTONS POUR LES ÉVÉNEMENTS
+        const btnModifierTitre = document.getElementById('btnModifierTitre');
+        const btnModifierPremier = document.getElementById('btnModifierPremier');
+        const btnAfficherTous = document.getElementById('btnAfficherTous');
+        const btnReset = document.getElementById('btnReset');
+        
+        // RÉFÉRENCE À LA SECTION DES RÉSULTATS
+        const resultats = document.getElementById('resultats');
+
+        // ========== FONCTIONS DE MANIPULATION DU DOM ==========
+
+        /**
+         * FONCTION: modifierTitre()
+         * OBJECTIF: Modifier le texte du titre principal
+         * MÉTHODE: Utilise querySelector avec un sélecteur d'ID (#)
+         * EXPLICATION: 
+         * - querySelector('#titre-principal') trouve l'élément avec l'ID "titre-principal"
+         * - .textContent = "..." modifie le contenu texte de cet élément
+         */
+        function modifierTitre() {
+            // Sélectionne l'élément avec l'ID 'titre-principal' et modifie son texte
+            document.querySelector('#titre-principal').textContent = "DOM Maîtrisé !";
+            
+            // Message dans la console pour le débogage
+            console.log("✅ Titre modifié avec querySelector('#titre-principal')");
+        }
+
+        /**
+         * FONCTION: modifierPremierElement()
+         * OBJECTIF: Modifier le premier élément de la liste
+         * MÉTHODE: Utilise querySelector avec un sélecteur de classe (.)
+         * EXPLICATION:
+         * - querySelector('.item-liste') trouve le PREMIER élément avec la classe "item-liste"
+         * - Contrairement à querySelectorAll, querySelector ne retourne qu'un seul élément
+         */
+        function modifierPremierElement() {
+            // Sélectionne le PREMIER élément avec la classe 'item-liste' et modifie son texte
+            document.querySelector('.item-liste').textContent = "Premier élément sélectionné";
+            
+            // Message dans la console pour le débogage
+            console.log("✅ Premier élément modifié avec querySelector('.item-liste')");
+        }
+
+        /**
+         * FONCTION: afficherTousLesElements()
+         * OBJECTIF: Afficher tous les éléments de la liste (BONUS)
+         * MÉTHODE: Utilise querySelectorAll avec un sélecteur de classe (.)
+         * EXPLICATION:
+         * - querySelectorAll('.item-liste') trouve TOUS les éléments avec la classe "item-liste"
+         * - Retourne une NodeList qu'on peut parcourir avec forEach
+         * - Montre la différence entre querySelector et querySelectorAll
+         */
+        function afficherTousLesElements() {
+            // Vide la section des résultats avant d'afficher les nouveaux
+            resultats.innerHTML = '';
+            
+            // Sélectionne TOUS les éléments avec la classe 'item-liste'
+            const elements = document.querySelectorAll('.item-liste');
+            
+            // Affiche le nombre d'éléments trouvés dans la console
+            console.log(`📋 querySelectorAll a trouvé ${elements.length} éléments`);
+            
+            // PARCOURIR TOUS LES ÉLÉMENTS AVEC forEach
+            // forEach permet d'exécuter une fonction pour chaque élément de la NodeList
+            elements.forEach((element, index) => {
+                // Créer un nouvel élément div pour afficher le résultat
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                
+                // Afficher le texte de l'élément et son index
+                resultItem.textContent = `Élément ${index + 1}: "${element.textContent}"`;
+                
+                // Ajouter l'élément à la section des résultats
+                resultats.appendChild(resultItem);
+                
+                // Afficher également dans la console
+                console.log(`Élément ${index + 1}:`, element.textContent);
+            });
+        }
+
+        /**
+         * FONCTION: reinitialiser()
+         * OBJECTIF: Remettre tout le contenu à son état original
+         * MÉTHODE: Utilise les références stockées pour réinitialiser
+         */
+        function reinitialiser() {
+            // RÉINITIALISER LE TITRE
+            titrePrincipal.textContent = "Titre Principal Original";
+            
+            // RÉINITIALISER TOUS LES ÉLÉMENTS DE LISTE
+            // On utilise querySelectorAll pour obtenir tous les éléments
+            const elements = document.querySelectorAll('.item-liste');
+            
+            // Parcourir tous les éléments et remettre leur texte original
+            elements.forEach((element, index) => {
+                element.textContent = `Élément de liste ${index + 1}`;
+            });
+            
+            // VIDER LA SECTION DES RÉSULTATS
+            resultats.innerHTML = '';
+            
+            // Message dans la console
+            console.log("🔄 Tout a été réinitialisé");
+        }
+
+        // ========== GESTION DES ÉVÉNEMENTS ==========
+
+        // ÉVÉNEMENT: Clic sur le bouton "Modifier le Titre"
+        // Appelle la fonction modifierTitre quand on clique
+        btnModifierTitre.addEventListener('click', modifierTitre);
+        
+        // ÉVÉNEMENT: Clic sur le bouton "Modifier Premier Élément"
+        // Appelle la fonction modifierPremierElement quand on clique
+        btnModifierPremier.addEventListener('click', modifierPremierElement);
+        
+        // ÉVÉNEMENT: Clic sur le bouton "Afficher Tous les Éléments"
+        // Appelle la fonction afficherTousLesElements quand on clique
+        btnAfficherTous.addEventListener('click', afficherTousLesElements);
+        
+        // ÉVÉNEMENT: Clic sur le bouton "Réinitialiser"
+        // Appelle la fonction reinitialiser quand on clique
+        btnReset.addEventListener('click', reinitialiser);
+
+        // ========== INITIALISATION AU CHARGEMENT ==========
+        
+        // Message de bienvenue dans la console quand la page est chargée
+        console.log("🚀 Exercice DOM - Sélection d'Éléments chargé !");
+        console.log("Utilisez les boutons pour tester les différentes sélections DOM");
+        console.log("----------------------------------------------------------");
+        console.log("querySelector('#id') - Sélectionne un élément par son ID");
+        console.log("querySelector('.classe') - Sélectionne le premier élément par classe");
+        console.log("querySelectorAll('.classe') - Sélectionne tous les éléments par classe");
+    </script>
+</body>
+</html>

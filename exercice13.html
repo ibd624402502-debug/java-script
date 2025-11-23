@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice 3 - Formatage et Conversion Numérique</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid;
+        }
+
+        .variables {
+            background-color: #e3f2fd;
+            border-left-color: #2196f3;
+        }
+
+        .partie-a {
+            background-color: #f3e5f5;
+            border-left-color: #9c27b0;
+        }
+
+        .partie-b {
+            background-color: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+
+        .defi {
+            background-color: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .code-section {
+            background-color: #263238;
+            color: #eceff1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .variable-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .variable-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .variable-value {
+            font-family: 'Courier New', monospace;
+            padding: 5px 10px;
+            border-radius: 3px;
+            background-color: white;
+            border: 1px solid #ddd;
+        }
+
+        .type-string { color: #d32f2f; }
+        .type-number { color: #1976d2; }
+        .type-boolean { color: #388e3c; }
+
+        .result {
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .success { background-color: #c8e6c9; color: #2e7d32; }
+        .warning { background-color: #fff9c4; color: #f57f17; }
+        .info { background-color: #bbdefb; color: #1565c0; }
+
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+
+        .method-explanation {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+    <h1>Exercice 3 : Formatage et Conversion Numérique</h1>
+    
+    <div class="container">
+        <!-- Section Variables Initiales -->
+        <div class="section variables">
+            <h2>📊 Variables Initiales</h2>
+            <div class="variable-display">
+                <span class="variable-name">prixBrut</span>
+                <span class="variable-value type-number">11.6789 (number)</span>
+            </div>
+            <div class="variable-display">
+                <span class="variable-name">tauxTVA</span>
+                <span class="variable-value type-string">"19.6" (string)</span>
+            </div>
+        </div>
+
+        <!-- Partie A : Formatage avec toFixed() -->
+        <div class="section partie-a">
+            <h2>🔧 Partie A - Formatage avec toFixed()</h2>
+            <div class="method-explanation">
+                <strong>toFixed(2)</strong> : Formate un nombre avec 2 décimales et retourne une chaîne
+            </div>
+            <div class="variable-display">
+                <span class="variable-name">prixFormaté</span>
+                <span class="variable-value type-string" id="prix-formate-value">-</span>
+            </div>
+            <div class="result info" id="partie-a-result">
+                Résultat en attente...
+            </div>
+        </div>
+
+        <!-- Partie B : Conversion avec parseInt() -->
+        <div class="section partie-b">
+            <h2>🔄 Partie B - Conversion avec parseInt()</h2>
+            <div class="method-explanation">
+                <strong>parseInt()</strong> : Convertit une chaîne en nombre entier (supprime les décimales)
+            </div>
+            <div class="variable-display">
+                <span class="variable-name">tauxTVAEntier</span>
+                <span class="variable-value type-number" id="taux-tva-entier-value">-</span>
+            </div>
+            <div class="result info" id="partie-b-result">
+                Résultat en attente...
+            </div>
+        </div>
+
+        <!-- Défi : Vérification avec Number.isInteger() -->
+        <div class="section defi">
+            <h2>🎯 Défi - Vérification avec Number.isInteger()</h2>
+            <div class="method-explanation">
+                <strong>Number.isInteger()</strong> : Vérifie si une valeur est un nombre entier valide
+            </div>
+            <div class="variable-display">
+                <span class="variable-name">Est-ce un entier valide ?</span>
+                <span class="variable-value type-boolean" id="is-integer-value">-</span>
+            </div>
+            <div class="result" id="defi-result">
+                Vérification en attente...
+            </div>
+        </div>
+
+    <script>
+        // === PARTIE A : Déclaration des variables ===
+        const prixBrut = 11.6789;
+        const tauxTVA = "19.6";
+
+        // === PARTIE B : Formatage avec toFixed() ===
+        const prixFormaté = prixBrut.toFixed(2);
+        
+        // Affichage des résultats Partie A
+        document.getElementById('prix-formate-value').textContent = `"${prixFormaté}" (string)`;
+        document.getElementById('partie-a-result').textContent = 
+            `toFixed(2) a converti ${prixBrut} en "${prixFormaté}" (type: ${typeof prixFormaté})`;
+
+        // === PARTIE C : Conversion avec parseInt() ===
+        const tauxTVAEntier = parseInt(tauxTVA);
+        
+        // Affichage des résultats Partie B
+        document.getElementById('taux-tva-entier-value').textContent = `${tauxTVAEntier} (number)`;
+        document.getElementById('partie-b-result').textContent = 
+            `parseInt() a converti "${tauxTVA}" en ${tauxTVAEntier} (type: ${typeof tauxTVAEntier})`;
+
+        // === DÉFI : Vérification avec Number.isInteger() ===
+        const estEntierValide = Number.isInteger(tauxTVAEntier);
+        
+        // Affichage des résultats Défi
+        document.getElementById('is-integer-value').textContent = `${estEntierValide} (boolean)`;
+        const defiResult = document.getElementById('defi-result');
+        defiResult.textContent = estEntierValide ? 
+            '✅ Le résultat est bien un nombre entier valide !' : 
+            '❌ Le résultat n\'est pas un nombre entier valide.';
+        defiResult.className = estEntierValide ? 'result success' : 'result warning';
+
+      
+        // === AFFICHAGE DANS LA CONSOLE ===
+        console.log("=== EXERCICE 3 - FORMATAGE ET CONVERSION NUMÉRIQUE ===");
+        console.log("Variables initiales:");
+        console.log("  prixBrut:", prixBrut, "Type:", typeof prixBrut);
+        console.log("  tauxTVA:", tauxTVA, "Type:", typeof tauxTVA);
+        console.log("Partie A - toFixed():");
+        console.log("  prixFormaté:", prixFormaté, "Type:", typeof prixFormaté);
+        console.log("Partie B - parseInt():");
+        console.log("  tauxTVAEntier:", tauxTVAEntier, "Type:", typeof tauxTVAEntier);
+        console.log("Défi - Number.isInteger():");
+        console.log("  Est un entier valide?:", estEntierValide);
+        console.log("=== FIN EXERCICE 3 ===");
+    </script>
+</body>
+</html>

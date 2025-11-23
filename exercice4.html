@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validateur de Mot de Passe Sécurisé</title>
+    <style>
+        /* === RESET ET STYLES DE BASE === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .validation-section {
+            margin-top: 30px;
+        }
+        
+        .validation-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+        
+        .criteria-list {
+            list-style-type: none;
+            margin-bottom: 20px;
+        }
+        
+        .criteria-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .criteria-item.valid {
+            background-color: rgba(102, 187, 106, 0.1);
+        }
+        
+        .criteria-item.invalid {
+            background-color: rgba(239, 83, 80, 0.1);
+        }
+        
+        .criteria-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+        
+        .valid .criteria-icon {
+            background-color: #66bb6a;
+            color: white;
+        }
+        
+        .invalid .criteria-icon {
+            background-color: #ef5350;
+            color: white;
+        }
+        
+        .result-message {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 25px;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .success {
+            background: linear-gradient(135deg, #66bb6a, #4caf50);
+            color: white;
+            border: 2px solid #388e3c;
+            display: block;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .error {
+            background: linear-gradient(135deg, #ef5350, #e53935);
+            color: white;
+            border: 2px solid #c62828;
+            display: block;
+            box-shadow: 0 5px 15px rgba(239, 83, 80, 0.3);
+        }
+        
+        .success-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .error-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .success-message {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        
+        .error-message {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        
+        .success-subtext {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: normal;
+        }
+        
+        .error-subtext {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: normal;
+        }
+        
+        .function-info {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .function-name {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .scope-info {
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        .password-strength {
+            margin-top: 10px;
+            height: 5px;
+            border-radius: 3px;
+            background-color: #eee;
+            overflow: hidden;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+        
+        .strength-weak {
+            background-color: #ef5350;
+            width: 33%;
+        }
+        
+        .strength-medium {
+            background-color: #ff9800;
+            width: 66%;
+        }
+        
+        .strength-strong {
+            background-color: #66bb6a;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Validateur de Mot de Passe</h1>
+            <p class="subtitle">Vérification de sécurité avec fonctions</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-group">
+                <label for="motDePasse">Entrez votre mot de passe</label>
+                <input type="password" id="motDePasse" placeholder="Votre mot de passe">
+                
+                <div class="password-strength">
+                    <div class="strength-bar" id="strengthBar"></div>
+                </div>
+            </div>
+            
+            <button id="validerBtn" class="btn">Valider le mot de passe</button>
+            
+            <div class="validation-section">
+                <div class="validation-title">Critères de validation</div>
+                
+                <ul class="criteria-list">
+                    <li class="criteria-item" id="critereLongueur">
+                        <div class="criteria-icon">!</div>
+                        <span>Au moins 8 caractères</span>
+                    </li>
+                    
+                    <li class="criteria-item" id="critereChiffre">
+                        <div class="criteria-icon">!</div>
+                        <span>Contient au moins un chiffre</span>
+                    </li>
+                    
+                    <li class="criteria-item" id="critereInterdit">
+                        <div class="criteria-icon">!</div>
+                        <span>Différent de "password"</span>
+                    </li>
+                </ul>
+                
+                <!-- MESSAGE DE SUCCÈS -->
+                <div class="result-message success" id="successMessage">
+                    <div class="success-icon">🎉</div>
+                    <div class="success-message">Mot de passe validé avec succès !</div>
+                    <div class="success-subtext">Votre mot de passe respecte tous les critères de sécurité</div>
+                </div>
+                
+                <!-- MESSAGE D'ERREUR -->
+                <div class="result-message error" id="errorMessage">
+                    <div class="error-icon">❌</div>
+                    <div class="error-message">Mot de passe invalide !</div>
+                    <div class="error-subtext">Veuillez corriger les erreurs ci-dessus</div>
+                </div>
+            </div>
+            
+            <div class="function-info">
+                <p><span class="function-name">verifierLongueur(mdp)</span> - Vérifie si le mot de passe a au moins 8 caractères</p>
+                <p class="scope-info">Utilise une constante locale LONGUEUR_MIN = 8 (portée fonction)</p>
+                
+                <p><span class="function-name">verifierContientChiffre(mdp)</span> - Vérifie la présence d'au moins un chiffre</p>
+                <p class="scope-info">Utilise une expression régulière pour détecter les chiffres</p>
+                
+                <p><span class="function-name">verifierInterdit(mdp, motInterdit)</span> - Vérifie que le mot de passe n'est pas "password"</p>
+                <p class="scope-info">Compare avec l'opérateur !== pour une comparaison stricte</p>
+                
+                <p><span class="function-name">validerMotDePasse(mdpAChecker)</span> - Fonction principale qui orchestre la validation</p>
+                <p class="scope-info">Combine les résultats avec l'opérateur logique && (ET logique)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== DÉCLARATION DE LA VARIABLE GLOBALE ==========
+        let motDePasse = "";
+
+        // ========== RÉFÉRENCES AUX ÉLÉMENTS DU DOM ==========
+        const motDePasseInput = document.getElementById('motDePasse');
+        const validerBtn = document.getElementById('validerBtn');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const critereLongueur = document.getElementById('critereLongueur');
+        const critereChiffre = document.getElementById('critereChiffre');
+        const critereInterdit = document.getElementById('critereInterdit');
+        const strengthBar = document.getElementById('strengthBar');
+
+        // ========== FONCTIONS DE VALIDATION ==========
+
+        /**
+         * FONCTION A: verifierLongueur(mdp)
+         * Vérifie si le mot de passe a au moins 8 caractères
+         */
+        function verifierLongueur(mdp) {
+            const LONGUEUR_MIN = 8;
+            const estValide = mdp.length >= LONGUEUR_MIN;
+            
+            if (!estValide) {
+                console.error(`Erreur: Le mot de passe doit contenir au moins ${LONGUEUR_MIN} caractères.`);
+            }
+            
+            // Mise à jour visuelle des critères
+            critereLongueur.className = estValide ? 'criteria-item valid' : 'criteria-item invalid';
+            critereLongueur.querySelector('.criteria-icon').textContent = estValide ? '✓' : '!';
+            
+            return estValide;
+        }
+
+        /**
+         * FONCTION B: verifierContientChiffre(mdp)
+         * Vérifie si le mot de passe contient au moins un chiffre
+         */
+        function verifierContientChiffre(mdp) {
+            const contientChiffre = /\d/.test(mdp);
+            
+            if (!contientChiffre) {
+                console.error("Erreur: Le mot de passe doit contenir au moins un chiffre.");
+            }
+            
+            // Mise à jour visuelle des critères
+            critereChiffre.className = contientChiffre ? 'criteria-item valid' : 'criteria-item invalid';
+            critereChiffre.querySelector('.criteria-icon').textContent = contientChiffre ? '✓' : '!';
+            
+            return contientChiffre;
+        }
+
+        /**
+         * FONCTION C: verifierInterdit(mdp, motInterdit)
+         * Vérifie si le mot de passe est différent du mot interdit
+         */
+        function verifierInterdit(mdp, motInterdit = "password") {
+            const estValide = mdp !== motInterdit;
+            
+            if (!estValide) {
+                console.error(`Erreur: Le mot de passe ne peut pas être "${motInterdit}".`);
+            }
+            
+            // Mise à jour visuelle des critères
+            critereInterdit.className = estValide ? 'criteria-item valid' : 'criteria-item invalid';
+            critereInterdit.querySelector('.criteria-icon').textContent = estValide ? '✓' : '!';
+            
+            return estValide;
+        }
+
+        /**
+         * FONCTION POUR CALCULER LA FORCE DU MOT DE PASSE
+         */
+        function calculerForceMotDePasse(mdp, estLong, aUnChiffre, nEstPasInterdit) {
+            let force = 0;
+            
+            if (estLong) force++;
+            if (aUnChiffre) force++;
+            if (nEstPasInterdit) force++;
+            
+            strengthBar.className = 'strength-bar';
+            if (force === 3) {
+                strengthBar.classList.add('strength-strong');
+            } else if (force === 2) {
+                strengthBar.classList.add('strength-medium');
+            } else if (force === 1) {
+                strengthBar.classList.add('strength-weak');
+            }
+        }
+
+        /**
+         * FONCTION POUR VALIDATION EN TEMPS RÉEL
+         * Met à jour seulement les critères visuels et la force
+         */
+        function validationTempsReel(mdp) {
+            if (mdp.length === 0) {
+                // Réinitialiser si le champ est vide
+                strengthBar.className = 'strength-bar';
+                critereLongueur.className = 'criteria-item';
+                critereChiffre.className = 'criteria-item';
+                critereInterdit.className = 'criteria-item';
+                return;
+            }
+            
+            // Valider sans afficher les messages
+            let estLong = verifierLongueur(mdp);
+            let aUnChiffre = verifierContientChiffre(mdp);
+            let nEstPasInterdit = verifierInterdit(mdp, "password");
+            
+            calculerForceMotDePasse(mdp, estLong, aUnChiffre, nEstPasInterdit);
+        }
+
+        // ========== FONCTION PRINCIPALE ==========
+
+        /**
+         * FONCTION PRINCIPALE: validerMotDePasse(mdpAChecker)
+         * Appelée seulement quand on clique sur le bouton
+         * Affiche les messages de résultat
+         */
+        function validerMotDePasse(mdpAChecker) {
+            console.log(`=== Validation du mot de passe: "${mdpAChecker}" ===`);
+            
+            // Appel des trois fonctions de validation
+            let estLong = verifierLongueur(mdpAChecker);
+            let aUnChiffre = verifierContientChiffre(mdpAChecker);
+            let nEstPasInterdit = verifierInterdit(mdpAChecker, "password");
+            
+            // Calcul de la force
+            calculerForceMotDePasse(mdpAChecker, estLong, aUnChiffre, nEstPasInterdit);
+            
+            // Affichage dans la console
+            console.log(`Longueur valide: ${estLong}`);
+            console.log(`Contient un chiffre: ${aUnChiffre}`);
+            console.log(`N'est pas interdit: ${nEstPasInterdit}`);
+            
+            // ========== AFFICHAGE DES MESSAGES SEULEMENT AU CLIC ==========
+            
+            // Masquer tous les messages d'abord
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+            
+            // Vérification si TOUS les critères sont respectés
+            if (estLong && aUnChiffre && nEstPasInterdit) {
+                // ✅ MOT DE PASSE VALIDE - Afficher le message de SUCCÈS
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+                
+                console.log("✅ Succès : Mot de passe validé !");
+                
+            } else {
+                // ❌ MOT DE PASSE INVALIDE - Afficher le message d'ERREUR
+                successMessage.style.display = 'none';
+                errorMessage.style.display = 'block';
+                
+                console.log("❌ Échec : Mot de passe invalide !");
+            }
+        }
+
+        // ========== GESTION DES ÉVÉNEMENTS ==========
+
+        // ÉVÉNEMENT PRINCIPAL: clic sur le bouton "Valider"
+        validerBtn.addEventListener('click', function() {
+            motDePasse = motDePasseInput.value;
+            
+            // Vérifier si un mot de passe a été saisi
+            if (motDePasse.length === 0) {
+                alert("Veuillez d'abord saisir un mot de passe !");
+                return;
+            }
+            
+            // Appeler la fonction principale de validation
+            validerMotDePasse(motDePasse);
+        });
+
+        // Validation en temps réel pendant la frappe
+        // MAIS sans afficher les messages de résultat
+        motDePasseInput.addEventListener('input', function() {
+            motDePasse = motDePasseInput.value;
+            
+            // Masquer les messages si l'utilisateur modifie le mot de passe
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+            
+            // Validation visuelle seulement (sans messages)
+            validationTempsReel(motDePasse);
+        });
+
+        // Validation initiale au chargement de la page
+        // MAIS sans afficher les messages
+        window.addEventListener('DOMContentLoaded', function() {
+            // Exemple de mot de passe pour démonstration
+            motDePasseInput.value = "MonSuperMDP123";
+            motDePasse = motDePasseInput.value;
+            
+            // Validation visuelle seulement au chargement
+            validationTempsReel(motDePasse);
+            
+            // Masquer les messages au départ
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

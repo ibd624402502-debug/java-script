@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Projet JavaScript</title>
+    
+    <!-- Lien vers le fichier JavaScript externe -->
+    <script src="script.js" defer></script>
+    <!-- 'defer' charge le script après le HTML -->
+</head>
+<body>
+    <script>
+                // 1. Déclaration des variables
+                let nomArticles = "Clavier Mécanique";
+                let prixUnitaire = 5000;
+                let quantite = 3;
+                let clientFidele = true;
+                // 2.calcul du prix total initial
+                let prixTotal = prixUnitaire * quantite;
+                // 3. Déclaration du taux de reduction
+                let tauxReduction = 0.10 //10%
+                // 4. Structure conditionnel pour la reduction
+                if (clientFidele && prixTotal > 20000){
+                    // Application de la reduction
+                    prixTotal = prixTotal - (prixTotal * tauxReduction);
+                    // Alternative: prixTotal * =(1 - tauxReduction);
+                }
+                // 5. Affichage du message final
+                let statutClient = clientFidele ? 'Fidèle' : 'Non-Fidèle';
+                console.log("La commande de " + nomArticles + " (x" + quantite +") par client " + statutClient + "s'élève à " + prixTotal + "GNF.");
+
+               </script> 
+</body>
+</html>

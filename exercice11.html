@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice 1 - Fenêtre et Style</title>
+    <style>
+        :root {
+            --couleur-primaire: blue;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+
+        #paragraphe-style {
+            background-color: var(--couleur-primaire);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            transition: background-color 0.3s ease;
+        }
+
+        #btn-changer-couleur {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        #btn-changer-couleur:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>Exercice 1 : Fenêtre et Style</h1>
+    
+    <p id="paragraphe-style">
+        Ce paragraphe utilise la variable CSS --couleur-primaire pour son fond.
+        Cliquez sur le bouton pour changer la couleur et voir les dimensions de la fenêtre.
+    </p>
+    
+    <button id="btn-changer-couleur">Changer la couleur</button>
+    
+    <script>
+        // Ciblage du bouton
+        const bouton = document.getElementById('btn-changer-couleur');
+
+        // Ajout de l'événement click
+        bouton.addEventListener('click', function() {
+            
+            // Partie A : BOM - Affichage des dimensions de la fenêtre
+            const largeur = window.innerWidth;
+            const hauteur = window.innerHeight;
+            
+            alert(`Dimensions de la fenêtre :\nLargeur : ${largeur}px\nHauteur : ${hauteur}px`);
+            
+            // Partie B : Modification de la variable CSS
+            const racine = document.documentElement;
+            racine.style.setProperty('--couleur-primaire', 'red');
+            
+            // Message de confirmation dans la console
+            console.log('Couleur changée en rouge et dimensions affichées');
+        });
+    </script>
+</body>
+</html>

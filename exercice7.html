@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice DOM - Événement Scroll</title>
+    <style>
+        /* === STYLES GÉNÉRAUX === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Style de base pour la page avec dégradé */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 200vh; /* Hauteur importante pour permettre le défilement */
+        }
+        
+        /* Conteneur principal du contenu */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            margin-top: 80px; /* Espace pour la boîte d'information fixe */
+            margin-bottom: 50px;
+        }
+        
+        /* === EN-TÊTE DE L'APPLICATION === */
+        header {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        /* === BOÎTE D'INFORMATION FIXE POUR LE SCROLL === */
+        #info-scroll {
+            position: fixed; /* Reste fixe pendant le défilement */
+            top: 20px; /* Position depuis le haut */
+            right: 20px; /* Position depuis la droite */
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000; /* Au-dessus des autres éléments */
+            font-weight: 600;
+            min-width: 250px;
+            text-align: center;
+            border: 2px solid white;
+        }
+        
+        /* Indicateur de progression du défilement */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background-color: #e9ecef;
+            z-index: 999;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        
+        /* === CONTENU PRINCIPAL === */
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        /* === SECTION POUR LE CONTENU LONG === */
+        .long-content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        /* Style des paragraphes de démonstration */
+        .demo-paragraph {
+            padding: 20px;
+            margin-bottom: 25px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .demo-paragraph:nth-child(even) {
+            border-left-color: #764ba2;
+            background-color: #f8f9fa;
+        }
+        
+        /* Points de repère visuels pendant le défilement */
+        .landmark {
+            background-color: #fff3cd;
+            border: 2px dashed #ffc107;
+            padding: 30px;
+            text-align: center;
+            margin: 40px 0;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #856404;
+        }
+        
+       
+        
+        /* Section d'explication */
+        .explanation {
+            background-color: #e8f5e8;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+            margin-top: 25px;
+        }
+        
+        .explanation-title {
+            font-weight: 600;
+            color: #2e7d32;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        /* Indicateurs de position */
+        .position-indicator {
+            position: fixed;
+            left: 20px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        #position-top {
+            top: 100px;
+        }
+        
+        #position-middle {
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        #position-bottom {
+            bottom: 100px;
+        }
+        
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            #info-scroll {
+                left: 20px;
+                right: 20px;
+                min-width: auto;
+            }
+            
+            .container {
+                margin-top: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 
+        BOÎTE D'INFORMATION FIXE POUR LE SCROLL
+        OBJECTIF: Afficher la position de défilement en temps réel
+        STYLE: Position fixed pour rester visible pendant le défilement
+    -->
+    <div id="info-scroll">
+        Position de défilement : <span id="scroll-value">0</span> pixels
+    </div>
+    
+    <!-- 
+        BARRE DE PROGRESSION DU DÉFILEMENT - ÉLÉMENT BONUS
+        OBJECTIF: Visualiser la progression du défilement
+    -->
+    <div class="scroll-progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <!-- 
+        INDICATEURS DE POSITION - ÉLÉMENTS BONUS
+        OBJECTIF: Repères visuels pendant le défilement
+    -->
+    <div class="position-indicator" id="position-top">⬆️ Haut de page</div>
+    <div class="position-indicator" id="position-middle">⏺️ Milieu de page</div>
+    <div class="position-indicator" id="position-bottom">⬇️ Bas de page</div>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+        <!-- EN-TÊTE -->
+        <header>
+            <h1>Événements DOM - Défilement</h1>
+            <p class="subtitle">Exercice 3 : Compteur de Défilement avec Scroll Event</p>
+        </header>
+        
+        <!-- CONTENU PRINCIPAL -->
+        <div class="content">
+            <!-- SECTION D'INTRODUCTION -->
+            <div class="section">
+                <div class="section-title">🎯 Objectif de l'Exercice</div>
+                <div class="demo-paragraph">
+                    <p>Cet exercice démontre comment détecter et suivre le défilement de la page en utilisant l'événement <strong>scroll</strong>.</p>
+                    <p><strong>Défilez la page vers le bas</strong> pour voir la boîte d'information en haut à droite se mettre à jour en temps réel avec votre position de défilement.</p>
+                </div>
+            </div>
+            
+            <!-- SECTION AVEC CONTENU LONG POUR PERMETTRE LE DÉFILEMENT -->
+            <div class="section">
+                <div class="section-title">📜 Contenu Long pour Défilement</div>
+                <div class="long-content">
+                    <!-- 
+                        CONTENU LONG AVEC DE NOMBREUX PARAGRAPHES
+                        OBJECTIF: Créer une page suffisamment longue pour permettre le défilement
+                        MÉTHODE: 50+ éléments de contenu pour assurer le défilement
+                    -->
+                    
+                    <!-- Premier groupe de paragraphes -->
+                    <div class="demo-paragraph">
+                        <h3>Première Section</h3>
+                        <p>Ce paragraphe fait partie du contenu long nécessaire pour créer une page défilable. L'événement scroll ne peut être testé que si la page est suffisamment longue.</p>
+                    </div>
+                    
+                    <div class="demo-paragraph">
+                        <h3>Défilement en JavaScript</h3>
+                        <p>L'événement <code>scroll</code> se déclenche à chaque fois que l'utilisateur fait défiler la page. Nous pouvons écouter cet événement sur l'objet <code>window</code>.</p>
+                    </div>
+                    
+                    <!-- Point de repère visuel -->
+                    <div class="landmark">
+                        🎯 Point de repère - Défilez pour voir la position changer !
+                    </div>
+                    
+                    <!-- Génération de nombreux paragraphes pour le défilement -->
+                    <div id="content-generator">
+                        <!-- Le contenu sera généré dynamiquement par JavaScript -->
+                    </div>
+                    
+                </div>
+            </div>
+            
+           
+                    
+                    <!-- SECTION D'EXPLICATION DES CONCEPTS -->
+                    <div class="explanation">
+                        <div class="explanation-title">📚 Explications Détaillées :</div>
+                        
+                        <!-- Explication de l'événement scroll -->
+                        <p><strong>Événement 'scroll'</strong> : Se déclenche chaque fois que l'utilisateur fait défiler la page ou un élément. 
+                           Nous l'écoutons sur <code>window</code> pour détecter le défilement de toute la page.</p>
+                        
+                        <!-- Explication de window.scrollY -->
+                        <p><strong>window.scrollY</strong> : Propriété en lecture seule qui retourne le nombre de pixels 
+                           dont le document a défilé verticalement. C'est la distance entre le haut du document 
+                           et le haut de la fenêtre visible.</p>
+                        
+                        <!-- Explication de position fixed -->
+                        <p><strong>position: fixed</strong> : En CSS, cette position permet à un élément de rester 
+                           fixe par rapport à la fenêtre du navigateur, même pendant le défilement.</p>
+                        
+                        <!-- Comparaison avec pageYOffset -->
+                        <p><strong>Note</strong> : <code>window.pageYOffset</code> est un alias de <code>window.scrollY</code>. 
+                           Les deux propriétés retournent la même valeur.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== COMMENTAIRES EXPLICATIFS GÉNÉRAUX ==========
+        //
+        // OBJECTIF DE CET EXERCICE:
+        // Démontrer le suivi du défilement de la page en utilisant:
+        // 1. L'événement 'scroll' sur l'objet window
+        // 2. La propriété window.scrollY pour obtenir la position
+        // 3. La mise à jour en temps réel d'un élément fixe
+        //
+
+        // ========== RÉFÉRENCES AUX ÉLÉMENTS DU DOM ==========
+
+        // CIBLER LA BOÎTE D'INFORMATION SCROLL AVEC SON ID
+        // Cette div affichera la position de défilement en temps réel
+        const infoScroll = document.querySelector('#info-scroll');
+
+        // CIBLER L'ÉLÉMENT QUI AFFICHE LA VALEUR NUMÉRIQUE
+        // On garde une référence séparée pour plus de flexibilité
+        const scrollValue = document.querySelector('#scroll-value');
+
+        // CIBLER LA BARRE DE PROGRESSION (ÉLÉMENT BONUS)
+        const progressBar = document.querySelector('#progress-bar');
+
+        // CIBLER LE CONTENEUR POUR GÉNÉRER LE CONTENU LONG
+        const contentGenerator = document.querySelector('#content-generator');
+
+        // ========== GÉNÉRATION DE CONTENU LONG POUR LE DÉFILEMENT ==========
+
+        /**
+         * FONCTION: genererContenuLong()
+         * OBJECTIF: Créer du contenu HTML pour rendre la page défilable
+         * MÉTHODE: Génère 50+ éléments de contenu
+         * POURQUOI: L'événement scroll ne peut être testé que sur une page longue
+         */
+        function genererContenuLong() {
+            let contenuHTML = '';
+            
+            // Générer 50 paragraphes de démonstration
+            for (let i = 1; i <= 50; i++) {
+                contenuHTML += `
+                    <div class="demo-paragraph">
+                        <h3>Section ${i}</h3>
+                        <p>Ceci est le paragraphe numéro ${i} pour démontrer le défilement. 
+                        La position actuelle sera affichée dans la boîte en haut à droite.</p>
+                        <p><strong>Scroll Y:</strong> <span class="current-scroll">0</span> pixels</p>
+                    </div>
+                `;
+                
+                // Ajouter un point de repère tous les 10 paragraphes
+                if (i % 10 === 0) {
+                    contenuHTML += `
+                        <div class="landmark">
+                            🎯 Point de repère ${i/10} - Vous avez défilé de <span class="current-scroll">0</span> pixels
+                        </div>
+                    `;
+                }
+            }
+            
+            // Insérer le contenu généré dans la page
+            contentGenerator.innerHTML = contenuHTML;
+        }
+
+        // ========== FONCTION PRINCIPALE POUR GÉRER LE SCROLL ==========
+
+        /**
+         * FONCTION: gererDefilement()
+         * OBJECTIF: Mettre à jour l'affichage avec la position de défilement
+         * DÉTAIL DES ACTIONS:
+         * 1. Récupère la position actuelle de défilement
+         * 2. Met à jour la boîte d'information
+         * 3. Met à jour la barre de progression (bonus)
+         * 4. Met à jour les indicateurs dans le contenu (bonus)
+         * 
+         * CETTE FONCTION EST APPELÉE À CHAQUE DÉFILEMENT
+         */
+        function gererDefilement() {
+            // === ÉTAPE 1: RÉCUPÉRER LA POSITION DE DÉFILEMENT ACTUELLE ===
+            
+            // window.scrollY retourne le nombre de pixels de défilement vertical
+            // C'est la distance entre le haut du document et le haut de la fenêtre
+            const position = window.scrollY;
+            
+            // === ÉTAPE 2: METTRE À JOUR LA BOÎTE D'INFORMATION PRINCIPALE ===
+            
+            // Mettre à jour l'affichage numérique
+            scrollValue.textContent = position;
+            
+            // Message de débogage dans la console (limité pour éviter la surcharge)
+            if (position % 500 === 0) {
+                console.log(`📜 Défilement détecté: ${position} pixels`);
+            }
+            
+            // === ÉTAPE 3: METTRE À JOUR LA BARRE DE PROGRESSION (BONUS) ===
+            mettreAJourBarreProgression(position);
+            
+            // === ÉTAPE 4: METTRE À JOUR LES INDICATEURS DANS LE CONTENU (BONUS) ===
+            mettreAJourIndicateursContenu(position);
+        }
+
+        /**
+         * FONCTION: mettreAJourBarreProgression(position) - BONUS
+         * OBJECTIF: Animer la barre de progression en fonction du défilement
+         * CALCUL: Pourcentage de défilement = (position actuelle / défilement maximum) * 100
+         */
+        function mettreAJourBarreProgression(position) {
+            // Calculer la hauteur totale défilable
+            const hauteurTotale = document.documentElement.scrollHeight - window.innerHeight;
+            
+            // Calculer le pourcentage de défilement (éviter la division par zéro)
+            const pourcentage = hauteurTotale > 0 ? (position / hauteurTotale) * 100 : 0;
+            
+            // Mettre à jour la largeur de la barre de progression
+            const progressBar = document.querySelector('.progress-bar');
+            progressBar.style.width = `${pourcentage}%`;
+        }
+
+        /**
+         * FONCTION: mettreAJourIndicateursContenu(position) - BONUS
+         * OBJECTIF: Mettre à jour tous les indicateurs de scroll dans le contenu
+         */
+        function mettreAJourIndicateursContenu(position) {
+            // Sélectionner tous les indicateurs de scroll dans le contenu
+            const indicateurs = document.querySelectorAll('.current-scroll');
+            
+            // Mettre à jour chaque indicateur avec la position actuelle
+            indicateurs.forEach(indicateur => {
+                indicateur.textContent = position;
+            });
+        }
+
+        // ========== GESTION DES ÉVÉNEMENTS ==========
+
+        // ÉVÉNEMENT: Scroll sur la fenêtre
+        // addEventListener attache la fonction gererDefilement à l'événement 'scroll'
+        // Cette fonction sera appelée à CHAQUE FOIS que l'utilisateur défile la page
+        window.addEventListener('scroll', gererDefilement);
+
+        // ========== INITIALISATION AU CHARGEMENT DE LA PAGE ==========
+
+        /**
+         * FONCTION: initialiser()
+         * OBJECTIF: Préparer la page au chargement
+         * ACTIONS: Génère le contenu long et affiche un message de bienvenue
+         */
+        function initialiser() {
+            // Générer le contenu long pour permettre le défilement
+            genererContenuLong();
+            
+            // Message de bienvenue dans la console
+            console.log("🚀 Exercice Événement Scroll - Chargement terminé !");
+            console.log("📜 Défilez la page pour voir la position se mettre à jour en temps réel");
+            console.log("🎯 La boîte en haut à droite affiche votre position de défilement");
+            console.log("----------------------------------------------------------");
+            console.log("📋 Méthodes JavaScript utilisées:");
+            console.log("- window.addEventListener('scroll', fonction)");
+            console.log("- window.scrollY pour la position verticale");
+            console.log("- document.documentElement.scrollHeight pour la hauteur totale");
+            console.log("- window.innerHeight pour la hauteur de la fenêtre");
+        }
+
+        // Démarrer l'initialisation quand la page est chargée
+        window.addEventListener('DOMContentLoaded', initialiser);
+    </script>
+</body>
+</html>

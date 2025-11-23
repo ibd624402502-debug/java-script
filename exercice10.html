@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice DOM - Contrôle du Flux d'Événements</title>
+    <style>
+        /* === STYLES GÉNÉRAUX === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+        
+        /* === SECTION PROPAGATION D'ÉVÉNEMENTS === */
+        .propagation-section {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        /* Conteneur parent avec style distinctif */
+        #parent {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            padding: 40px;
+            border: 3px solid #1976d2;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        #parent.clicked {
+            background: linear-gradient(135deg, #c8e6c9, #a5d6a7);
+            border-color: #388e3c;
+        }
+        
+        /* Bouton enfant avec style distinctif */
+        #enfant {
+            background: linear-gradient(135deg, #ffecb3, #ffd54f);
+            color: #333;
+            border: 2px solid #ffa000;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        #enfant:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 168, 0, 0.3);
+        }
+        
+        #enfant.clicked {
+            background: linear-gradient(135deg, #ffcdd2, #ef9a9a);
+            border-color: #d32f2f;
+        }
+        
+        /* Indicateurs de propagation */
+        .propagation-indicator {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+        }
+        
+        .propagation-status {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #856404;
+        }
+        
+        .event-log {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        
+        .log-parent {
+            background-color: #2c5282;
+            color: #bee3f8;
+        }
+        
+        .log-child {
+            background-color: #744210;
+            color: #fefcbf;
+        }
+        
+        /* Contrôle de la propagation */
+        .propagation-control {
+            background-color: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+            margin-top: 20px;
+        }
+        
+        .toggle-btn {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px;
+        }
+        
+        .toggle-btn.active {
+            background: linear-gradient(90deg, #48bb78, #38a169);
+        }
+        
+        /* === SECTION SUPPRESSION D'ÉVÉNEMENTS === */
+        .removal-section {
+            background-color: #f0f8ff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #d1e7ff;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .test-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .test-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .disable-btn {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+        
+        .enable-btn {
+            background: linear-gradient(135deg, #38a169, #2f855a);
+        }
+        
+        .status-indicator {
+            background-color: #fed7d7;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e53e3e;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #742a2a;
+        }
+        
+        .status-indicator.active {
+            background-color: #c6f6d5;
+            border-left-color: #38a169;
+            color: #22543d;
+        }
+        
+        /* === SECTION JAVASCRIPT === */
+        .js-section {
+            background-color: #fff3cd;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #ffc107;
+            margin-top: 30px;
+        }
+        
+        .code-block {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+        
+        .code-comment {
+            color: #a0aec0;
+            font-style: italic;
+        }
+        
+        .code-selector {
+            color: #63b3ed;
+        }
+        
+        .code-property {
+            color: #68d391;
+        }
+        
+        .code-string {
+            color: #fbb6ce;
+        }
+        
+        .code-function {
+            color: #f6ad55;
+        }
+        
+        .code-variable {
+            color: #d6bcfa;
+        }
+        
+        .code-method {
+            color: #fef08a;
+        }
+        
+        /* Section d'explication */
+        .explanation {
+            background-color: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+            margin-top: 20px;
+        }
+        
+        .explanation-title {
+            font-weight: 600;
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+        
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+        <!-- EN-TÊTE -->
+        <header>
+            <h1>Contrôle du Flux d'Événements</h1>
+            <p class="subtitle">Exercice 7 : Propagation et Suppression d'Événements</p>
+        </header>
+        
+        <!-- CONTENU PRINCIPAL -->
+        <div class="content">
+            <!-- ========== SECTION PROPAGATION ========== -->
+            <div class="section">
+                <div class="section-title">🔄 Propagation d'Événements</div>
+                <div class="propagation-section">
+                    <!-- 
+                        ÉLÉMENT PARENT AVEC ID "parent"
+                        OBJECTIF: Démontrer la propagation (bubbling) des événements
+                    -->
+                    <div id="parent">
+                        <p><strong>Élément Parent</strong> (écoute les clics)</p>
+                        
+                        <!-- 
+                            ÉLÉMENT ENFANT AVEC ID "enfant"
+                            OBJECTIF: Montrer comment les événements remontent vers le parent
+                        -->
+                        <button id="enfant">Cliquez-moi !</button>
+                        <p><small>Cet bouton est à l'intérieur du parent</small></p>
+                    </div>
+                    
+                    <!-- Indicateur de propagation -->
+                    <div class="propagation-indicator">
+                        <div class="propagation-status">
+                            Propagation: <span id="propagation-state">ACTIVE</span>
+                        </div>
+                        <button class="toggle-btn" id="toggle-propagation">
+                            Activer/Désactiver stopPropagation()
+                        </button>
+                        
+                        <!-- Journal des événements -->
+                        <div class="event-log" id="event-log">
+                            <div class="log-entry">Journal des événements:</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contrôle de la propagation -->
+                    <div class="propagation-control">
+                        <p><strong>Expérience:</strong></p>
+                        <p>1. Cliquez sur le bouton jaune et observez l'ordre des événements</p>
+                        <p>2. Activez stopPropagation() et recliquez</p>
+                        <p>3. Comparez les différences dans le journal</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ========== SECTION SUPPRESSION ========== -->
+            <div class="section">
+                <div class="section-title">🗑️ Suppression d'Événements</div>
+                <div class="removal-section">
+                    <!-- Groupe de boutons de test -->
+                    <div class="button-group">
+                        <!-- 
+                            BOUTON DE TEST AVEC ÉVÉNEMENT ALERTE
+                            OBJECTIF: Démontrer removeEventListener
+                        -->
+                        <button class="test-btn" id="btn-alerte">
+                            🔔 Bouton Alerte (Cliquez-moi)
+                        </button>
+                        
+                        <!-- 
+                            BOUTON POUR DÉSACTIVER L'ALERTE
+                            OBJECTIF: Appeler removeEventListener
+                        -->
+                        <button class="test-btn disable-btn" id="btn-desactiver">
+                            🚫 Désactiver l'Alerte
+                        </button>
+                        
+                        <!-- 
+                            BOUTON POUR RÉACTIVER L'ALERTE
+                            OBJECTIF: Réattacher l'événement
+                        -->
+                        <button class="test-btn enable-btn" id="btn-reactiver">
+                            ✅ Réactiver l'Alerte
+                        </button>
+                    </div>
+                    
+                    <!-- Indicateur de statut -->
+                    <div class="status-indicator" id="status-indicator">
+                        ❌ Alerte désactivée
+                    </div>
+                    
+                    <!-- Compteur de clics -->
+                    <div class="counter">
+                        Clics sur l'alerte: <span id="click-counter">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+            <!-- Section d'explication -->
+            <div class="explanation">
+                <div class="explanation-title">📚 Concepts Clés :</div>
+                
+                <p><strong>Propagation (Bubbling)</strong> : Quand un événement se produit sur un élément enfant, 
+                   il remonte vers ses parents. C'est le comportement par défaut en JavaScript.</p>
+                
+                <p><strong>stopPropagation()</strong> : Méthode qui empêche la propagation de l'événement 
+                   vers les éléments parents. L'événement s'arrête à l'élément courant.</p>
+                
+                <p><strong>removeEventListener()</strong> : Méthode pour supprimer un écouteur d'événement 
+                   précédemment ajouté. Nécessite la même fonction référence que addEventListener.</p>
+                
+                <p><strong>Importance des références</strong> : Pour removeEventListener, la fonction doit 
+                   être la même instance (même référence mémoire), pas juste le même code.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== COMMENTAIRES EXPLICATIFS ==========
+        //
+        // OBJECTIF: Comprendre et contrôler le flux des événements dans le DOM
+        // CONCEPTS: Propagation (bubbling) et suppression d'écouteurs
+        //
+
+        // ========== PARTIE A: PROPAGATION D'ÉVÉNEMENTS ==========
+
+        // RÉFÉRENCES AUX ÉLÉMENTS DE PROPAGATION
+        const parent = document.querySelector('#parent');
+        const enfant = document.querySelector('#enfant');
+        const eventLog = document.querySelector('#event-log');
+        const propagationState = document.querySelector('#propagation-state');
+        const togglePropagation = document.querySelector('#toggle-propagation');
+
+        // VARIABLE POUR CONTRÔLER LA PROPAGATION
+        let stopPropagationActive = false;
+
+        /**
+         * FONCTION: ajouterLog(message, type)
+         * OBJECTIF: Ajouter une entrée dans le journal des événements
+         * @param {string} message - Le message à afficher
+         * @param {string} type - Le type de log ('parent' ou 'enfant')
+         */
+        function ajouterLog(message, type) {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+            eventLog.appendChild(logEntry);
+            
+            // Scroll automatique vers le bas
+            eventLog.scrollTop = eventLog.scrollHeight;
+        }
+
+        /**
+         * FONCTION: gererClicParent()
+         * OBJECTIF: Gérer le clic sur l'élément parent
+         * DÉMONSTRATION: Montre que l'événement remonte depuis l'enfant
+         */
+        function gererClicParent() {
+            console.log('🟦 Click sur le Parent');
+            ajouterLog('Click sur le Parent', 'parent');
+            
+            // Effet visuel
+            parent.classList.add('clicked');
+            setTimeout(() => parent.classList.remove('clicked'), 500);
+        }
+
+        /**
+         * FONCTION: gererClicEnfant(event)
+         * OBJECTIF: Gérer le clic sur l'élément enfant
+         * DÉMONSTRATION: Montre l'ordre d'exécution et l'effet de stopPropagation
+         * @param {Event} event - L'objet événement
+         */
+        function gererClicEnfant(event) {
+            console.log('🟨 Click sur l\'Enfant');
+            ajouterLog('Click sur l\'Enfant', 'enfant');
+            
+            // Effet visuel
+            enfant.classList.add('clicked');
+            setTimeout(() => enfant.classList.remove('clicked'), 500);
+            
+            // === ARRÊTER LA PROPAGATION SI ACTIVÉ ===
+            if (stopPropagationActive) {
+                event.stopPropagation();
+                console.log('🛑 Propagation arrêtée !');
+                ajouterLog('Propagation arrêtée avec stopPropagation()', 'enfant');
+            }
+        }
+
+        // CONFIGURATION DES ÉVÉNEMENTS DE PROPAGATION
+        parent.addEventListener('click', gererClicParent);
+        enfant.addEventListener('click', gererClicEnfant);
+
+        /**
+         * FONCTION: basculerPropagation()
+         * OBJECTIF: Activer/désactiver stopPropagation()
+         */
+        function basculerPropagation() {
+            stopPropagationActive = !stopPropagationActive;
+            
+            if (stopPropagationActive) {
+                propagationState.textContent = 'ARRÊTÉE';
+                propagationState.style.color = '#e53e3e';
+                togglePropagation.classList.add('active');
+                console.log('🔴 stopPropagation() activé');
+                ajouterLog('stopPropagation() ACTIVÉ', 'enfant');
+            } else {
+                propagationState.textContent = 'ACTIVE';
+                propagationState.style.color = '#38a169';
+                togglePropagation.classList.remove('active');
+                console.log('🟢 stopPropagation() désactivé');
+                ajouterLog('stopPropagation() DÉSACTIVÉ', 'enfant');
+            }
+        }
+
+        // ÉVÉNEMENT POUR BASCULER LA PROPAGATION
+        togglePropagation.addEventListener('click', basculerPropagation);
+
+        // ========== PARTIE B: SUPPRESSION D'ÉVÉNEMENTS ==========
+
+        // RÉFÉRENCES AUX ÉLÉMENTS DE SUPPRESSION
+        const btnAlerte = document.querySelector('#btn-alerte');
+        const btnDesactiver = document.querySelector('#btn-desactiver');
+        const btnReactiver = document.querySelector('#btn-reactiver');
+        const statusIndicator = document.querySelector('#status-indicator');
+        const clickCounter = document.querySelector('#click-counter');
+
+        // VARIABLES POUR LE COMPTEUR ET L'ÉTAT
+        let compteurClics = 0;
+        let alerteActive = true;
+
+        /**
+         * FONCTION: alerteMessage()
+         * OBJECTIF: Afficher une alerte et compter les clics
+         * IMPORTANT: Cette fonction doit avoir une référence constante
+         * pour pouvoir être supprimée avec removeEventListener
+         */
+        function alerteMessage() {
+            compteurClics++;
+            clickCounter.textContent = compteurClics;
+            
+            alert('Alerte !');
+            console.log(`🔔 Alerte déclenchée (clic ${compteurClics})`);
+        }
+
+        /**
+         * FONCTION: desactiverAlerte()
+         * OBJECTIF: Supprimer l'écouteur d'événement du bouton alerte
+         * DÉMONSTRATION: removeEventListener nécessite la même fonction référence
+         */
+        function desactiverAlerte() {
+            btnAlerte.removeEventListener('click', alerteMessage);
+            alerteActive = false;
+            
+            statusIndicator.textContent = '❌ Alerte désactivée';
+            statusIndicator.className = 'status-indicator';
+            
+            console.log('🚫 Événement alerte supprimé avec removeEventListener()');
+            alert('Alerte désactivée ! Le bouton ne fonctionnera plus.');
+        }
+
+        /**
+         * FONCTION: reactiverAlerte()
+         * OBJECTIF: Réactiver l'écouteur d'événement du bouton alerte
+         */
+        function reactiverAlerte() {
+            // Vérifier si l'événement n'est pas déjà attaché
+            if (!alerteActive) {
+                btnAlerte.addEventListener('click', alerteMessage);
+                alerteActive = true;
+                
+                statusIndicator.textContent = '✅ Alerte activée';
+                statusIndicator.className = 'status-indicator active';
+                
+                console.log('✅ Événement alerte réactivé avec addEventListener()');
+                alert('Alerte réactivée ! Le bouton fonctionne à nouveau.');
+            } else {
+                console.log('ℹ️ L\'alerte est déjà activée');
+            }
+        }
+
+        // CONFIGURATION INITIALE DES ÉVÉNEMENTS
+        btnAlerte.addEventListener('click', alerteMessage);
+        btnDesactiver.addEventListener('click', desactiverAlerte);
+        btnReactiver.addEventListener('click', reactiverAlerte);
+
+        // ========== DÉMONSTRATION DE L'IMPORTANCE DES RÉFÉRENCES ==========
+
+        /**
+         * DÉMONSTRATION: Pourquoi removeEventListener nécessite la même référence
+         * Cette fonction a le même code que alerteMessage mais n'est PAS la même référence
+         */
+        function alerteMessageDifferentReference() {
+            alert('Alerte (référence différente) !');
+            console.log('Cette alerte utilise une référence différente');
+        }
+
+        /**
+         * EXEMPLE: Ceci ne fonctionnerait PAS pour supprimer l'événement
+         * car la fonction est une référence différente
+         */
+        // btnAlerte.addEventListener('click', function() { alert('Alerte !'); });
+        // btnAlerte.removeEventListener('click', function() { alert('Alerte !'); }); // NE FONCTIONNE PAS
+
+        // ========== INITIALISATION ==========
+
+        /**
+         * FONCTION: initialiser()
+         * OBJECTIF: Préparer l'application au chargement
+         */
+        function initialiser() {
+            console.log('✅ Page chargée - Contrôle du flux d\'événements');
+            console.log('🎯 Partie A: Propagation avec stopPropagation()');
+            console.log('🎯 Partie B: Suppression avec removeEventListener()');
+            console.log('----------------------------------------------------------');
+            console.log('👉 Testez la propagation en cliquant sur le bouton jaune');
+            console.log('👉 Testez la suppression en désactivant/réactivant l\'alerte');
+            
+            // Message initial dans le journal
+            ajouterLog('Prêt - Cliquez sur le bouton jaune pour tester', 'parent');
+        }
+
+        // ÉVÉNEMENT DE CHARGEMENT
+        document.addEventListener('DOMContentLoaded', initialiser);
+    </script>
+</body>
+</html>

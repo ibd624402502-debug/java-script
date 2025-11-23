@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice 2 - Manipulation de Texte</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            background-color: #f8f9fa;
+        }
+
+        .original {
+            background-color: #ffeaa7;
+            border-left-color: #fdcb6e;
+        }
+
+        .resultat {
+            background-color: #d1ecf1;
+            border-left-color: #17a2b8;
+        }
+
+        .verification {
+            background-color: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .defi {
+            background-color: #e8eaf6;
+            border-left-color: #3f51b5;
+        }
+
+        code {
+            background-color: #2d3436;
+            color: #dfe6e9;
+            padding: 10px;
+            border-radius: 5px;
+            display: block;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Exercice 2 : Manipulation et Recherche de Texte</h1>
+    
+    <div class="container">
+        <div class="section original">
+            <h2>📝 Phrase Originale</h2>
+            <p id="phrase-originale"></p>
+        </div>
+
+        <div class="section resultat">
+            <h2>✨ Phrase Transformée</h2>
+            <p id="phrase-transformee"></p>
+        </div>
+
+        <div class="section verification">
+            <h2>🔍 Vérification</h2>
+            <p>La phrase contient-elle le mot "pont" ?</p>
+            <p id="verification-pont" class="result"></p>
+        </div>
+
+        <div class="section defi">
+            <h2>🎯 Défi - Extraction</h2>
+            <p>Mot extrait :</p>
+            <p id="mot-extrait" class="result"></p>
+        </div>
+
+    <script>
+        // === PARTIE A : Déclaration de la variable ===
+        const phrase = " le dOm est un pont vers le web interactif. ";
+        document.getElementById('phrase-originale').textContent = `"${phrase}"`;
+
+        // === PARTIE B : Transformation de la phrase ===
+        // Étape 1 : Supprimer les espaces de début et de fin
+        let phraseTransformee = phrase.trim();
+        
+        // Étape 2 : Mettre en minuscules
+        phraseTransformee = phraseTransformee.toLowerCase();
+        
+        // Étape 3 : Capitaliser la première lettre
+        phraseTransformee = phraseTransformee.charAt(0).toUpperCase() + phraseTransformee.slice(1);
+        
+        // Étape 4 : Capitaliser "DOM" (optionnel - pour respecter l'énoncé)
+        phraseTransformee = phraseTransformee.replace('dom', 'DOM');
+
+        // Affichage du résultat
+        document.getElementById('phrase-transformee').textContent = `"${phraseTransformee}"`;
+
+        // === PARTIE C : Vérification avec includes() ===
+        const contientPont = phraseTransformee.includes('pont');
+        document.getElementById('verification-pont').textContent = contientPont ? '✅ true' : '❌ false';
+
+        // === DÉFI : Extraction du mot "interactif" ===
+        // Méthode 1 : avec substring()
+        const debutInteractif = phraseTransformee.indexOf('interactif');
+        const motExtraitSubstring = phraseTransformee.substring(debutInteractif, debutInteractif + 'interactif'.length);
+
+        // Méthode 2 : avec slice() (alternative)
+        const motExtraitSlice = phraseTransformee.slice(debutInteractif, debutInteractif + 'interactif'.length);
+
+        document.getElementById('mot-extrait').textContent = `"${motExtraitSubstring}"`;
+
+        // === AFFICHAGE DANS LA CONSOLE ===
+        console.log("=== EXERCICE 2 - MANIPULATION DE TEXTE ===");
+        console.log("Phrase originale :", phrase);
+        console.log("Phrase transformée :", phraseTransformee);
+        console.log("Contient 'pont' :", contientPont);
+        console.log("Mot extrait :", motExtraitSubstring);
+        console.log("=== FIN EXERCICE 2 ===");
+    </script>
+</body>
+</html>

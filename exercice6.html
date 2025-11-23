@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice DOM - Événement Click</title>
+    <style>
+        /* === STYLES GÉNÉRAUX === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+        
+        /* === SECTION HTML === */
+        .html-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .elements-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Style du bouton magique */
+        #btn-magique {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        #btn-magique:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        #btn-magique:active {
+            transform: translateY(-1px);
+        }
+        
+        /* Style du paragraphe message */
+        #message {
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            border: 2px dashed #667eea;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            transition: all 0.3s ease;
+        }
+        
+        #message.visible {
+            background-color: #f0fff4;
+            border-color: #68d391;
+            color: #2d3748;
+            font-style: normal;
+        }
+        
+        /* Section d'explication */
+        .explanation {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+        }
+        
+        .explanation-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        /* Compteur de clics */
+        .click-counter {
+            background-color: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        
+        /* Timer visuel */
+        .timer {
+            height: 4px;
+            background-color: #e9ecef;
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #68d391, #48bb78);
+            border-radius: 2px;
+            transition: width 3s linear;
+        }
+        
+        .timer.active .timer-bar {
+            width: 0%;
+        }
+        
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="container">
+        <!-- EN-TÊTE -->
+        <header>
+            <h1>Événements DOM - Click</h1>
+            <p class="subtitle">Exercice 2 : Interactivité de Base avec addEventListener</p>
+        </header>
+        
+        <!-- CONTENU PRINCIPAL -->
+        <div class="content">
+            <!-- ========== SECTION HTML ========== -->
+            <div class="section">
+                <div class="section-title">Éléments Interactifs</div>
+                <div class="html-section">
+                    <div class="elements-container">
+                        <!-- 
+                            BOUTON MAGIQUE AVEC ID
+                            Cet élément déclenchera l'événement click
+                        -->
+                        <button id="btn-magique">Cliquez-moi !</button>
+                        
+                        <!-- 
+                            PARAGRAPHE MESSAGE AVEC ID
+                            Cet élément affichera le message après le clic
+                        -->
+                        <p id="message">En attente d'un clic...</p>
+                        
+                        <!-- Compteur de clics -->
+                        <div class="click-counter">
+                            Nombre de clics : <span id="compteur">0</span>
+                        </div>
+                        
+                        <!-- Timer visuel -->
+                        <div class="timer" id="timer">
+                            <div class="timer-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+    <script>
+        // ========== COMMENTAIRES EXPLICATIFS ==========
+        //
+        // CE FICHIER JAVASCRIPT DÉMONTRE:
+        // 1. La sélection d'éléments avec querySelector
+        // 2. L'ajout d'écouteurs d'événements avec addEventListener
+        // 3. La modification du contenu avec textContent
+        // 4. L'utilisation de setTimeout pour les délais
+        //
+
+        // ========== RÉFÉRENCES AUX ÉLÉMENTS DU DOM ==========
+
+        // CIBLER LE BOUTON AVEC SON ID
+        // querySelector('#btn-magique') sélectionne le bouton par son ID
+        const bouton = document.querySelector('#btn-magique');
+
+        // CIBLER LE PARAGRAPHE MESSAGE AVEC SON ID
+        // querySelector('#message') sélectionne le paragraphe par son ID
+        const message = document.querySelector('#message');
+
+        // CIBLER LE COMPTEUR DE CLICS
+        const compteur = document.querySelector('#compteur');
+
+        // CIBLER LE TIMER VISUEL
+        const timer = document.querySelector('#timer');
+        const timerBar = document.querySelector('.timer-bar');
+
+        // VARIABLE POUR COMPTER LES CLICS
+        let nombreClics = 0;
+
+        // ========== FONCTION PRINCIPALE POUR GÉRER LE CLIC ==========
+
+        /**
+         * FONCTION: gererClic()
+         * OBJECTIF: Réagir au clic sur le bouton
+         * ACTIONS:
+         * 1. Affiche un message dans le paragraphe
+         * 2. Incrémente le compteur de clics
+         * 3. Lance le timer visuel
+         * 4. Planifie la disparition du message après 3 secondes
+         */
+        function gererClic() {
+            // === 1. AFFICHER LE MESSAGE ===
+            message.textContent = "Le bouton a été cliqué à l'instant.";
+            message.classList.add('visible');
+            
+            // === 2. INCRÉMENTER LE COMPTEUR DE CLICS ===
+            nombreClics++;
+            compteur.textContent = nombreClics;
+            
+            // === 3. DÉMARRER LE TIMER VISUEL ===
+            demarrerTimer();
+            
+            // === 4. PLANIFIER LA DISPARITION DU MESSAGE ===
+            // setTimeout exécute une fonction après un délai spécifié
+            // 3000 millisecondes = 3 secondes
+            setTimeout(function() {
+                // Réinitialiser le message
+                message.textContent = "En attente d'un clic...";
+                message.classList.remove('visible');
+                
+                // Message dans la console
+                console.log("⏰ Message réinitialisé après 3 secondes");
+            }, 3000); // Délai de 3000ms (3 secondes)
+            
+            // Message dans la console pour le débogage
+            console.log(`🖱️ Clic numéro ${nombreClics} détecté !`);
+            console.log("⏳ Le message disparaîtra dans 3 secondes...");
+        }
+
+        /**
+         * FONCTION: demarrerTimer()
+         * OBJECTIF: Animer la barre de progression du timer
+         * MÉCANISME: Utilise les transitions CSS pour une animation fluide
+         */
+        function demarrerTimer() {
+            // Afficher le timer
+            timer.style.display = 'block';
+            
+            // Réinitialiser l'animation
+            timerBar.style.transition = 'none';
+            timerBar.style.width = '100%';
+            
+            // Forcer un reflow pour redémarrer l'animation
+            void timerBar.offsetWidth;
+            
+            // Démarrer l'animation
+            timerBar.style.transition = 'width 3s linear';
+            timerBar.style.width = '0%';
+            
+            // Cacher le timer après l'animation
+            setTimeout(function() {
+                timer.style.display = 'none';
+            }, 3000);
+        }
+
+        // ========== GESTION DES ÉVÉNEMENTS ==========
+
+        // ÉVÉNEMENT: Clic sur le bouton magique
+        // addEventListener attache la fonction gererClic à l'événement 'click'
+        bouton.addEventListener('click', gererClic);
+
+        // ========== INITIALISATION AU CHARGEMENT ==========
+        
+        // Message de bienvenue dans la console
+        console.log("🚀 Exercice Événements Click chargé !");
+        console.log("Cliquez sur le bouton pour tester l'interactivité");
+        console.log("Le message disparaîtra automatiquement après 3 secondes");
+        console.log("----------------------------------------------------------");
+        console.log("Méthodes utilisées:");
+        console.log("- addEventListener('click', fonction)");
+        console.log("- setTimeout(fonction, delai)");
+        console.log("- textContent pour modifier le texte");
+        console.log("- classList pour les animations CSS");
+    </script>
+</body>
+</html>

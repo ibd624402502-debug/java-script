@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice 4 - Méthodes pour les Arrays</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid;
+        }
+
+        .donnees-initiales {
+            background-color: #e3f2fd;
+            border-left-color: #2196f3;
+        }
+
+        .partie-a {
+            background-color: #f3e5f5;
+            border-left-color: #9c27b0;
+        }
+
+        .partie-b {
+            background-color: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+
+        .partie-c {
+            background-color: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .tableau-container {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .utilisateur-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .utilisateur-card .nom {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .utilisateur-card .age {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .method-explanation {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 15px;
+            display: block;
+        }
+
+        .code-section {
+            background-color: #263238;
+            color: #eceff1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .console-output {
+            background-color: #2d3436;
+            color: #dfe6e9;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Exercice 4 : Tri, Filtration et Parcours d'une Liste</h1>
+    
+    <div class="container">
+        <!-- Données Initiales -->
+        <div class="section donnees-initiales">
+            <h2>📊 Données Initiales</h2>
+            <div class="method-explanation">
+                const utilisateurs = [<br>
+                &nbsp;&nbsp;{ nom: 'Bouba', age: 30 },<br>
+                &nbsp;&nbsp;{ nom: 'Ali', age: 25 },<br>
+                &nbsp;&nbsp;{ nom: 'Oury', age: 40 }<br>
+                ];
+            </div>
+            <div class="tableau-container">
+                <span class="result-title">Tableau initial :</span>
+                <div id="tableau-initial"></div>
+            </div>
+        </div>
+
+        <!-- Partie A : Parcours avec forEach -->
+        <div class="section partie-a">
+            <h2>🔄 Partie A - Parcours avec forEach()</h2>
+            <div class="method-explanation">
+                utilisateurs.forEach(utilisateur => {<br>
+                &nbsp;&nbsp;console.log(`${utilisateur.nom} a ${utilisateur.age} ans.`);<br>
+                });
+            </div>
+            <span class="result-title">Sortie console :</span>
+            <div class="console-output" id="console-foreach"></div>
+        </div>
+
+        <!-- Partie B : Filtration avec filter -->
+        <div class="section partie-b">
+            <h2>🎯 Partie B - Filtration avec filter()</h2>
+            <div class="method-explanation">
+                const utilisateursFiltres = utilisateurs.filter(utilisateur => utilisateur.age >= 30);
+            </div>
+            <span class="result-title">Utilisateurs avec âge ≥ 30 :</span>
+            <div class="tableau-container">
+                <div id="tableau-filtre"></div>
+            </div>
+        </div>
+
+        <!-- Partie C : Tri avec sort -->
+        <div class="section partie-c">
+            <h2>📈 Partie C - Tri avec sort()</h2>
+            <div class="method-explanation">
+                const utilisateursTries = utilisateurs.sort((a, b) => a.age - b.age);
+            </div>
+            <span class="result-title">Tableau trié par âge croissant :</span>
+            <div class="tableau-container">
+                <div id="tableau-trie"></div>
+            </div>
+        </div>
+
+    <script>
+        // === PARTIE A : Déclaration du tableau ===
+        const utilisateurs = [ 
+            { nom: 'Bouba', age: 30 }, 
+            { nom: 'Ali', age: 25 }, 
+            { nom: 'Oury', age: 40 }
+        ];
+
+        // Affichage du tableau initial
+        afficherTableau(utilisateurs, 'tableau-initial');
+
+        // === PARTIE B : Parcours avec forEach ===
+        const consoleOutput = document.getElementById('console-foreach');
+        
+        utilisateurs.forEach(utilisateur => {
+            const message = `${utilisateur.nom} a ${utilisateur.age} ans.`;
+            console.log(message);
+            
+            // Affichage dans la page
+            const messageElement = document.createElement('div');
+            messageElement.textContent = message;
+            messageElement.style.padding = '5px 0';
+            messageElement.style.borderBottom = '1px solid #555';
+            consoleOutput.appendChild(messageElement);
+        });
+
+        // === PARTIE C : Filtration avec filter ===
+        const utilisateursFiltres = utilisateurs.filter(utilisateur => utilisateur.age >= 30);
+        afficherTableau(utilisateursFiltres, 'tableau-filtre');
+
+        // === PARTIE D : Tri avec sort ===
+        // Création d'une copie pour ne pas modifier l'original
+        const utilisateursTries = [...utilisateurs].sort((a, b) => a.age - b.age);
+        afficherTableau(utilisateursTries, 'tableau-trie');
+
+        // === FONCTION POUR AFFICHER LES TABLEAUX ===
+        function afficherTableau(tableau, elementId) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            
+            tableau.forEach(utilisateur => {
+                const card = document.createElement('div');
+                card.className = 'utilisateur-card';
+                card.innerHTML = `
+                    <span class="nom">${utilisateur.nom}</span>
+                    <span class="badge">Âge: ${utilisateur.age}</span>
+                `;
+                container.appendChild(card);
+            });
+
+            // Ajouter le compte
+            const count = document.createElement('div');
+            count.style.marginTop = '10px';
+            count.style.fontStyle = 'italic';
+            count.style.color = '#7f8c8d';
+            count.textContent = `Total: ${tableau.length} utilisateur(s)`;
+            container.appendChild(count);
+        }
+
+       
+        // === LOGS DANS LA CONSOLE NAVIGATEUR ===
+        console.log("=== EXERCICE 4 - MÉTHODES POUR LES ARRAYS ===");
+        console.log("Tableau initial:", utilisateurs);
+        console.log("\n=== PARCOURS AVEC forEach ===");
+        utilisateurs.forEach(utilisateur => {
+            console.log(`${utilisateur.nom} a ${utilisateur.age} ans.`);
+        });
+        console.log("\n=== FILTRATION AVEC filter ===");
+        console.log("Utilisateurs avec âge >= 30:", utilisateursFiltres);
+        console.log("\n=== TRI AVEC sort ===");
+        console.log("Utilisateurs triés par âge croissant:", utilisateursTries);
+        console.log("=== FIN EXERCICE 4 ===");
+    </script>
+</body>
+</html>

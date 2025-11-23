@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validateur de mot de passe</title>
+</head>
+<body>
+    <h1>Validation de Mot de Passe</h1>
+    <input type="text" id="mdpInput" placeholder="Entrez votre mot de passe">
+    <button onclick="validerMotDePasse()">Valider</button>
+    <div id="resultat"></div>
+    <script>
+        function validerMotDePasse() {
+            // Déclaration de la fonction de validation
+            // Exécutée quand l'utlilisateur clique sur le bouton
+            // Récupération du champ de saisie
+            let motDePasse = document.getElementById('mdpInput').value;
+            //getElementById: sélectionner un élément par son ID
+            //.value: récuperer le texte saisie dans le champ
+            let resultatValidation = true;
+            // Variable booléenne pour suivre l'état de la validation
+            // Initialiser à true (part du proncipe que tout est valide)
+            let messages = [];
+            //Tableau pour stocker les messages d'erreur
+            // Permet d'accumuler plusieurs erreurs
+            // Vérification 1: longueur minimum
+            if (motDePasse.length < 8) {
+                //.length : propriété qui donne le nombre de caractères
+                //< 8: vérifie si inférieur à 8 caractères
+                messages.push("❌ Le mot de passe est trop court (min 8 caractères)");
+                //.push: ajoute un élément au tableau messages
+                resultatValidation = false;
+                // Passe la validation à false car une erreur estr trouvée
+            }
+            // Vérification 2: présence d'un chiffre
+            if (!/\d/.test(motDePasse)) {
+                // /\d/: expression regulière qui cherche un chiffre (0-9)
+                //.test: méthode quin retoure true si un chiffre est trouvé
+                // !: opérateur NOT (inverse le resultat)
+                // Donc condition = true si aucun chiffre n'est trouvé
+                messages.push("❌ Le mot de passe doit contenir au moins un chiffre");
+                resultatValidation = false;
+            }
+            // Vérification 3: présence d'une lettre (NOUVELLE VÉRIFICATION)
+            if (!/[a-zA-Z]/.test(motDePasse)) {
+                // /[a-zA-Z]/: expression régulière qui cherche une lettre (majuscule ou minuscule)
+                //.test: méthode qui retourne true si une lettre est trouvée
+                // !: opérateur NOT (inverse le résultat)
+                // Donc condition = true si AUCUNE lettre n'est trouvée
+                messages.push("❌ Le mot de passe doit contenir au moins une lettre");
+                resultatValidation = false;
+            }
+            // Vérificatioen 4: Mot de passe interdit
+            if (motDePasse === "password") {
+                // ===: opérateur de comparaison stricte
+                // vérifie si le mot de passe est exactement "password"
+                messages.push("❌ Ce mot de passe est interdit");
+                resultatValidation = false;
+            }
+            // Affichage du résultat final
+            let resultatDiv = document.getElementById('resultat');
+            // Selectionne la div où afficher les resultats
+            if (resultatValidation) {
+                // Si resultatValidation est true (aucune erreur)
+                resultatDiv.innerHTML = "<p style='color: green'>✅ Succès : Le mot de passe est sécurisé et validé.</p>";
+                // .innerHTML: modifie le contenu de l'élément
+                // style = 'color: green' css inline pour la couleur
+            } else {
+                // Si resultatValidation est false (au moins une erreur)
+                resultatDiv.innerHTML = "<p style='color: red'>❌ Échec :</p><ul>" + messages.map(msg => "<li>" + msg + "</li>").join('') + "</ul>";
+                //messages.map(): transforme chaque message en élément <li>
+                //.join(''): convertit le tableau en chaine de caractères
+                // Crée une liste à puces avec toutes les erreurs
+            }
+        }
+        // Fin de la fonction validerMotDePasse()
+    </script> 
+</body>
+</html>
